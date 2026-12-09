@@ -12,6 +12,7 @@ const nav = [
   ["Model Insights", "/model", "✳"],
   ["Human Review Queue", "/review-queue", "✓"],
   ["Anomaly Alerts", "/anomalies", "⚠"],
+  ["AI Assistant", "/assistant", "✧"],
 ];
 export default function RootLayout({
   children,
@@ -36,11 +37,7 @@ export default function RootLayout({
             </div>
             <nav className="flex md:flex-col gap-1 overflow-x-auto">
               {nav.map(([label, href, icon], i) => (
-                <Link
-                  key={href}
-                  href={href}
-                  className={`navlink ${i === 0 ? "active" : ""}`}
-                >
+                <Link key={href} href={href} className="navlink">
                   <span>{icon}</span>
                   {label}
                 </Link>

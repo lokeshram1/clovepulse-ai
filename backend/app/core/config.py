@@ -20,6 +20,10 @@ class Settings(BaseSettings):
     review_api_key: str = "clovepulse-local-review"
     anomaly_z_score_threshold: float = Field(default=2.0, gt=0.0, le=10.0)
     anomaly_minimum_reviews: int = Field(default=5, ge=1, le=1000)
+    rag_top_k: int = Field(default=5, ge=1, le=20)
+    rag_llm_api_key: str | None = None
+    rag_llm_base_url: str | None = None
+    rag_llm_model: str | None = None
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     @property

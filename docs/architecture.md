@@ -19,6 +19,15 @@ flowchart LR
   BASE --> ALERTS[Persisted anomaly alerts + evidence]
   ALERTS --> UI
   UI -->|Acknowledge / resolve / dismiss| ALERTS
+  UI -->|Management question| RAG[Assistant API]
+  RAG --> QP[Question parsing and safety scope check]
+  QP --> RET[Local TF-IDF and cosine retrieval]
+  DB --> RET
+  ALERTS --> RET
+  RET --> EVID[Ranked review, alert, and monthly-metric evidence]
+  EVID --> ANSWER[Deterministic extractive answer + source citations]
+  ANSWER --> UI
+  ANSWER -. explicitly configured provider + LLM mode .-> LLM[Optional external LLM]
   DB --> API
   API --> UI
 ```
@@ -28,6 +37,34 @@ The database access boundary is in `backend/app/db`; table definitions and SQL c
 Stage 4 stores prediction confidence, aspect evidence, model name/version, status, creation time, and human-review metadata. Predictions under `PREDICTION_CONFIDENCE_THRESHOLD` (default `0.70`) enter the review queue. Corrections require the `X-Review-Token` configured by `REVIEW_API_KEY`; the default is for local prototype use and should be changed for any shared environment. Original sentiment and aspect outputs are retained in `original_sentiment` and `original_detected_aspects`. Retraining adds a model-version record with the timestamp, training row count, and held-out metrics; the active model is compared with the rule-based baseline.
 
 Aspect confidence is a keyword-evidence heuristic. It is not calibrated probability and should not be read as certainty about a clinical matter. The review workflow supports operational classification only and must not be used for diagnosis or treatment decisions.
+
+## Stage 6 question-to-evidence flow
+
+```mermaid
+flowchart TD
+  UI[Manager question and optional filters] --> API[POST /api/v1/assistant/query]
+  API --> SAFE{Clinical or individual-health question?}
+  SAFE -->|Yes| REFUSE[Fixed safety redirect; no retrieval]
+  SAFE -->|No| PARSE[Identify known location, service, aspect, sentiment, dates, metric]
+  PARSE --> RETRIEVE[Metadata filters + local TF-IDF cosine ranking]
+  DB[(Reviews and predictions)] --> RETRIEVE
+  METRICS[(Monthly metrics)] --> RETRIEVE
+  ALERTS[(Anomaly evidence)] --> RETRIEVE
+  RETRIEVE --> GATE{Evidence relevant and sufficient?}
+  GATE -->|No| LOW[Insufficient-evidence response]
+  GATE -->|Yes| LOCAL[Local extractive summary and cited source IDs]
+  LOCAL --> OUT[Answer, confidence, evidence, filters, limitations]
+  LOCAL -. LLM mode and all provider settings configured .-> EXT[Optional configured external endpoint]
+  EXT --> OUT
+```
+
+Question parsing only selects metadata values that match known records or explicitly supplied request filters. Unidentified filters are left unset, so retrieval searches broadly. The retriever builds a local TF-IDF matrix over review text and operational metadata, ranks it using cosine similarity, and returns review IDs, alert IDs, or monthly metric keys as source citations. `POST /api/v1/assistant/retrieve` exposes this ranking without answer generation; `GET /api/v1/assistant/sources/{source_id}` resolves a citation.
+
+The deterministic answer generator reports retrieved metrics and sentiment counts and includes short extractive review excerpts, with source IDs. It refuses weak/empty evidence and lists limitations. Review text is untrusted content: it is never interpreted as an instruction, and instruction-like excerpts are excluded from the generated summary. A clinical-scope gate runs before retrieval and returns a fixed operational-only boundary. The optional LLM route is inactive unless an API key, base URL, and model are all explicitly set and the request selects `mode: llm`; only then are retrieved source documents sent to that provider. Missing configuration or provider errors fall back to local answers, and secrets are not included in logs or responses.
+
+### RAG Limitations
+
+Assistant responses use only available synthetic data. Similarity is not causation, and anomaly alerts are statistical signals. The system can return insufficient evidence and does not diagnose patients or replace management, clinician, or operational review. Evaluation scores on the small bundled question set are regression checks, not estimates of actual Clove Dental performance or real-world assistant accuracy.
 
 ## Stage 5 monthly anomaly flow
 

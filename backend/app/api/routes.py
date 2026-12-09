@@ -19,6 +19,9 @@ from app.models.schemas import (
     AnomalyStatusUpdate,
     AnomalySummary,
     AnomalyTrends,
+    AssistantQuery,
+    AssistantResponse,
+    AssistantRetrievalResponse,
     Prediction,
     PredictionList,
     PredictionUpdate,
@@ -27,9 +30,79 @@ from app.models.schemas import (
 from app.services.anomaly import ASPECTS, filter_alerts, refresh_anomaly_data
 from app.services.ingestion import read_upload
 from app.services.nlp import detect_aspects, predict, train_model
+from app.services.rag import answer as answer_assistant
+from app.services.rag import retrieve as retrieve_assistant
+from app.services.rag import source_by_id
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/v1")
+
+
+@router.post("/assistant/query", response_model=AssistantResponse)
+def assistant_query(request: AssistantQuery) -> dict:
+    """Answer management questions from locally stored review evidence."""
+    if not request.question.strip():
+        raise HTTPException(422, detail={"message": "Question cannot be blank"})
+    return answer_assistant(request)
+
+
+@router.post("/assistant/retrieve", response_model=AssistantRetrievalResponse)
+def assistant_retrieve(request: AssistantQuery) -> dict:
+    """Return ranked evidence without generating an answer."""
+    if not request.question.strip():
+        raise HTTPException(422, detail={"message": "Question cannot be blank"})
+    sources, filters = retrieve_assistant(request)
+    return {
+        "question": request.question.strip(),
+        "sources": sources,
+        "filters_used": filters,
+        "generated_at": datetime.now(UTC).isoformat(),
+    }
+
+
+@router.get("/assistant/sources/{source_id}")
+def assistant_source(source_id: str) -> dict:
+    """Resolve a source ID used in an assistant answer citation."""
+    result = source_by_id(source_id)
+    if result is None:
+        raise HTTPException(404, detail={"message": "Evidence source not found"})
+    return result
+
+
+@router.get("/assistant/health")
+def assistant_health() -> dict:
+    """Report local assistant availability without exposing provider settings."""
+    settings = get_settings()
+    review_count = rows("SELECT COUNT(*) AS count FROM reviews")[0]["count"]
+    return {
+        "status": "ok",
+        "retrieval": "tfidf_cosine",
+        "answer_mode": "local",
+        "review_count": review_count,
+        "optional_llm_configured": bool(
+            settings.rag_llm_api_key
+            and settings.rag_llm_base_url
+            and settings.rag_llm_model
+        ),
+    }
+
+
+@router.get("/assistant/metrics")
+def assistant_metrics() -> dict:
+    """Expose the most recent local synthetic retrieval evaluation report."""
+    path = Path(__file__).resolve().parents[2] / "artifacts" / "rag_metrics.json"
+    if not path.exists():
+        return {
+            "available": False,
+            "message": "Run backend/scripts/evaluate_rag.py to generate evaluation metrics",
+        }
+    try:
+        return {"available": True, **json.loads(path.read_text(encoding="utf-8"))}
+    except (OSError, json.JSONDecodeError) as exc:
+        logger.exception("Could not load RAG evaluation metrics")
+        raise HTTPException(
+            500, detail={"message": "RAG evaluation metrics could not be read"}
+        ) from exc
 
 
 @router.get("/reviews")

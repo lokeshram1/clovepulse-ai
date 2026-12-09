@@ -154,6 +154,102 @@ export type AnomalyTrends = {
   }>;
   data_status: "sufficient" | "insufficient_data";
 };
+export type AssistantMode =
+  "local" | "llm" | "local_fallback" | "safety_refusal";
+export type AssistantSource = {
+  source_id: string;
+  review_id: string | null;
+  location: string | null;
+  service_type: string | null;
+  review_date: string | null;
+  rating: number | null;
+  sentiment: "Positive" | "Neutral" | "Negative" | null;
+  aspect: string | null;
+  review_text: string;
+  similarity_score: number;
+  source_type: "review" | "anomaly" | "monthly_metric";
+  source_reference: string;
+};
+export type AssistantFilters = {
+  location?: string | null;
+  service_type?: string | null;
+  aspect?: string | null;
+  sentiment?: string | null;
+  rating?: number | null;
+  start_date?: string | null;
+  end_date?: string | null;
+  top_k: number;
+  anomaly_severity?: string | null;
+  ambiguities?: string[];
+};
+export type AssistantResponse = {
+  question: string;
+  answer: string;
+  answer_mode: AssistantMode;
+  confidence: "high" | "medium" | "low" | "none";
+  evidence_count: number;
+  limitations: string[];
+  sources: AssistantSource[];
+  filters_used: AssistantFilters;
+  generated_at: string;
+  safety_flag: boolean;
+};
+export type AssistantRequest = {
+  question: string;
+  location?: string;
+  service_type?: string;
+  aspect?: string;
+  sentiment?: "Positive" | "Neutral" | "Negative";
+  rating?: number;
+  anomaly_severity?: "Low" | "Medium" | "High";
+  start_date?: string;
+  end_date?: string;
+  top_k?: number;
+  mode?: "local" | "llm";
+};
+export type RagEvaluation = {
+  available?: boolean;
+  evaluation_dataset_size?: number;
+  retrieval_precision_at_k?: number;
+  retrieval_recall_at_k?: number;
+  evidence_coverage?: number;
+  unsupported_answer_rate?: number;
+  safety_refusal_accuracy?: number;
+  no_evidence_handling_accuracy?: number;
+  average_response_latency_ms?: number;
+  note?: string;
+};
+export const queryAssistant = (body: AssistantRequest) =>
+  request<AssistantResponse>("/api/v1/assistant/query", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+export const retrieveAssistant = (body: AssistantRequest) =>
+  request<{
+    question: string;
+    sources: AssistantSource[];
+    filters_used: AssistantFilters;
+    generated_at: string;
+  }>("/api/v1/assistant/retrieve", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+export const getAssistantSource = (id: string) =>
+  request<Record<string, unknown>>(
+    `/api/v1/assistant/sources/${encodeURIComponent(id)}`,
+  );
+export const getAssistantHealth = () =>
+  request<{
+    status: string;
+    retrieval: string;
+    answer_mode: string;
+    review_count: number;
+    optional_llm_configured: boolean;
+  }>("/api/v1/assistant/health");
+export const getRagEvaluation = () =>
+  request<RagEvaluation>("/api/v1/assistant/metrics");
 const API = process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000";
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${API}${path}`, { ...init, cache: "no-store" });
@@ -168,6 +264,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return response.json() as Promise<T>;
 }
 export const getDashboard = () => request<Dashboard>("/api/v1/dashboard");
+export const getLocations = () =>
+  request<{ items: string[] }>("/api/v1/locations");
+export const getServices = () =>
+  request<{ items: string[] }>("/api/v1/services");
 export const getReviews = (query = "") =>
   request<{ items: Review[]; total: number }>(
     `/api/v1/reviews${query ? `?${query}` : ""}`,

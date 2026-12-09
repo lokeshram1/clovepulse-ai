@@ -3,7 +3,7 @@
 from datetime import date
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 
 class Review(BaseModel):
@@ -146,6 +146,81 @@ class AnomalyTrends(BaseModel):
 
 class AnomalyStatusUpdate(BaseModel):
     status: Literal["Acknowledged", "Resolved", "Dismissed"]
+
+
+class AssistantQuery(BaseModel):
+    question: str = Field(min_length=1, max_length=1200)
+    location: str | None = Field(default=None, max_length=120)
+    service_type: str | None = Field(default=None, max_length=120)
+    aspect: str | None = Field(default=None, max_length=80)
+    sentiment: Literal["Positive", "Neutral", "Negative"] | None = None
+    rating: int | None = Field(default=None, ge=1, le=5)
+    start_date: date | None = None
+    end_date: date | None = None
+    top_k: int | None = Field(default=None, ge=1, le=20)
+    mode: Literal["local", "llm"] = "local"
+    anomaly_severity: Literal["Low", "Medium", "High"] | None = None
+
+    @field_validator("question", mode="before")
+    @classmethod
+    def strip_question(cls, value: str) -> str:
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError("question cannot be blank")
+        return value.strip()
+
+    @model_validator(mode="after")
+    def validate_date_range(self):
+        if self.start_date and self.end_date and self.start_date > self.end_date:
+            raise ValueError("start_date must be on or before end_date")
+        return self
+
+
+class RetrievalSource(BaseModel):
+    source_id: str
+    review_id: str | None = None
+    location: str | None = None
+    service_type: str | None = None
+    review_date: date | None = None
+    rating: int | None = None
+    sentiment: Literal["Positive", "Neutral", "Negative"] | None = None
+    aspect: str | None = None
+    review_text: str
+    similarity_score: float = Field(ge=0.0, le=1.0)
+    source_type: Literal["review", "anomaly", "monthly_metric"]
+    source_reference: str
+
+
+class AssistantFilters(BaseModel):
+    location: str | None = None
+    service_type: str | None = None
+    aspect: str | None = None
+    sentiment: str | None = None
+    rating: int | None = None
+    start_date: date | None = None
+    end_date: date | None = None
+    top_k: int
+    anomaly_severity: Literal["Low", "Medium", "High"] | None = None
+    ambiguities: list[str] = Field(default_factory=list)
+
+
+class AssistantRetrievalResponse(BaseModel):
+    question: str
+    sources: list[RetrievalSource]
+    filters_used: AssistantFilters
+    generated_at: str
+
+
+class AssistantResponse(BaseModel):
+    question: str
+    answer: str
+    answer_mode: Literal["local", "llm", "local_fallback", "safety_refusal"]
+    confidence: Literal["high", "medium", "low", "none"]
+    evidence_count: int
+    limitations: list[str]
+    sources: list[RetrievalSource]
+    filters_used: AssistantFilters
+    generated_at: str
+    safety_flag: bool
 
 
 class ModelInfo(BaseModel):

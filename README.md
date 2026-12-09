@@ -11,6 +11,8 @@ ClovePulse AI is an independent review intelligence prototype inspired by public
 - Model version and evaluation-metric tracking, plus comparison between both models.
 - Confidence-based human review queue with token-authorized sentiment/aspect corrections. Original model results remain stored.
 - Stage 5 monthly location/service anomaly metrics with z-score/IQR detection, evidence-backed alerts, filters, trend charts, and an alert lifecycle.
+- Stage 6 local evidence-grounded management assistant with TF-IDF/cosine retrieval over reviews, anomaly alerts, and monthly metrics; citations, safety controls, and optional explicitly configured LLM mode.
+- Synthetic RAG evaluation questions and reproducible evaluation output at `backend/artifacts/rag_metrics.json`.
 - 300 bundled synthetic reviews in `data/synthetic_reviews.csv`.
 
 ## Local setup (PowerShell)
@@ -51,6 +53,41 @@ python -m backend.scripts.train_sentiment_model
 ```
 
 API docs: `http://127.0.0.1:8000/docs` · Health: `http://127.0.0.1:8000/health`.
+
+### Stage 6: Evidence-Grounded AI Assistant
+
+Open **AI Assistant** to ask operational questions about synthetic patient-experience feedback. The local retrieval path uses scikit-learn TF-IDF vectors and cosine similarity, with metadata filters for location, service, aspect, sentiment, rating, and date. It can retrieve review-level evidence, persisted anomaly alerts, and monthly aggregate metrics. `RAG_TOP_K` defaults to 5 (maximum 20 per request).
+
+The default answer mode is deterministic and local. It summarizes retrieved labels and aggregates, uses short extractive review evidence, and cites source IDs. Set `RAG_LLM_API_KEY`, `RAG_LLM_BASE_URL`, and `RAG_LLM_MODEL` together only if you explicitly want to send retrieved synthetic evidence to an OpenAI-compatible endpoint. Requesting LLM mode without a complete provider configuration falls back to local mode; provider errors also fall back and are logged without exposing credentials.
+
+Assistant endpoints:
+
+- `POST /api/v1/assistant/query` — grounded answer and cited sources.
+- `POST /api/v1/assistant/retrieve` — ranked evidence only, for transparent inspection.
+- `GET /api/v1/assistant/sources/{source_id}` — resolve a cited review, alert, or monthly metric.
+- `GET /api/v1/assistant/health` — local availability and whether an optional provider is configured.
+- `GET /api/v1/assistant/metrics` — the latest synthetic evaluation summary.
+
+Example questions: “What are patients saying about waiting?”, “Which location has the most scheduling complaints?”, “What evidence supports the latest anomaly?”, and “What feedback mentions insurance?” Filters are optional; unidentified filters search available data. Ambiguous or weak evidence is labeled as uncertain, and the assistant says “I do not have enough evidence to answer that confidently.” for empty or weak retrieval.
+
+Run the RAG evaluation using the bundled synthetic dataset in an isolated temporary SQLite database (the current application database is not modified):
+
+```powershell
+python backend\scripts\evaluate_rag.py
+```
+
+The script evaluates a 21-question synthetic set for precision@k, recall@k, evidence coverage, citation support, safety-refusal accuracy, empty-evidence handling, and average latency. These checks describe only this small synthetic evaluation; they do not predict real-world performance.
+
+#### RAG Limitations
+
+- Answers are based only on available synthetic data.
+- Similarity does not prove causation.
+- Anomaly alerts are statistical signals.
+- The assistant may return insufficient evidence.
+- The system does not diagnose patients.
+- The system does not replace managers, clinicians, or operational review.
+
+Review text is treated as untrusted data and is never executed as instructions. The local answer mode does not pass review content to an external service. External transmission happens only when all three optional provider settings are explicitly configured and the user selects LLM mode. The assistant declines diagnosis, treatment, medication, individual health-condition, and emergency questions. It is not for clinical use and must not receive patient records or confidential data.
 
 ## Human-review configuration
 

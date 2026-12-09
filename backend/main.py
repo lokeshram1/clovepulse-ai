@@ -8,6 +8,7 @@ from app.core.config import get_settings
 from app.db.database import connect
 from app.models.schemas import HealthResponse
 from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
@@ -51,6 +52,22 @@ async def structured_error(request: Request, exc: Exception) -> JSONResponse:
                 "message": "An unexpected server error occurred",
             }
         },
+    )
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(
+    request: Request, exc: RequestValidationError
+) -> JSONResponse:
+    """Return validation issues in the API's consistent error envelope."""
+    del request
+    messages = [
+        ".".join(str(part) for part in issue.get("loc", ())) + ": " + issue["msg"]
+        for issue in exc.errors()
+    ]
+    return JSONResponse(
+        status_code=422,
+        content={"error": {"code": "validation_error", "message": "; ".join(messages)}},
     )
 
 
