@@ -5,19 +5,26 @@ import logging
 import secrets
 import uuid
 from collections import Counter
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
+from typing import Literal
 
 from fastapi import APIRouter, File, Header, HTTPException, UploadFile
 
 from app.core.config import get_settings
 from app.db.database import connect, rows
 from app.models.schemas import (
+    AnomalyAlert,
+    AnomalyList,
+    AnomalyStatusUpdate,
+    AnomalySummary,
+    AnomalyTrends,
     Prediction,
     PredictionList,
     PredictionUpdate,
     PredictRequest,
 )
+from app.services.anomaly import ASPECTS, filter_alerts, refresh_anomaly_data
 from app.services.ingestion import read_upload
 from app.services.nlp import detect_aspects, predict, train_model
 
@@ -498,3 +505,194 @@ def dashboard() -> dict:
             for r in reviews[:8]
         ],
     }
+
+
+def _anomaly_data(
+    location: str | None,
+    service_type: str | None,
+    aspect: str | None,
+    severity: str | None,
+    status: str | None,
+    start_date: date | None,
+    end_date: date | None,
+) -> dict:
+    """Refresh persisted calculations, then return consistently filtered alert data."""
+    if start_date and end_date and start_date > end_date:
+        raise HTTPException(
+            422, detail={"message": "start_date must be on or before end_date"}
+        )
+    refreshed = refresh_anomaly_data()
+    filtered = filter_alerts(
+        refreshed["alerts"],
+        location,
+        service_type,
+        aspect,
+        severity,
+        status,
+        start_date,
+        end_date,
+    )
+    monthly = [
+        metric
+        for metric in refreshed["monthly_metrics"]
+        if (not location or metric["location"].casefold() == location.casefold())
+        and (not service_type or metric["service_type"] == service_type)
+        and (not start_date or metric["month"] >= start_date.strftime("%Y-%m"))
+        and (not end_date or metric["month"] <= end_date.strftime("%Y-%m"))
+    ]
+    return {"alerts": filtered, "monthly_metrics": monthly}
+
+
+@router.get("/anomalies", response_model=AnomalyList)
+def get_anomalies(
+    location: str | None = None,
+    service_type: str | None = None,
+    aspect: str | None = None,
+    severity: Literal["Low", "Medium", "High"] | None = None,
+    status: Literal["Open", "Acknowledged", "Resolved", "Dismissed"] | None = None,
+    start_date: date | None = None,
+    end_date: date | None = None,
+) -> dict:
+    """List anomaly alerts with validated location/service/aspect/status/date filters."""
+    data = _anomaly_data(
+        location, service_type, aspect, severity, status, start_date, end_date
+    )
+    sufficient = any(
+        item["data_status"] == "sufficient" for item in data["monthly_metrics"]
+    )
+    return {
+        "items": data["alerts"],
+        "total": len(data["alerts"]),
+        "data_status": "sufficient" if sufficient else "insufficient_data",
+        "insufficient_months": sum(
+            item["data_status"] == "insufficient_data"
+            for item in data["monthly_metrics"]
+        ),
+    }
+
+
+@router.get("/anomalies/summary", response_model=AnomalySummary)
+def anomaly_summary(
+    location: str | None = None,
+    service_type: str | None = None,
+    aspect: str | None = None,
+    severity: Literal["Low", "Medium", "High"] | None = None,
+    status: Literal["Open", "Acknowledged", "Resolved", "Dismissed"] | None = None,
+    start_date: date | None = None,
+    end_date: date | None = None,
+) -> dict:
+    """Return overview counts, eligible metrics, and a clear insufficient-data state."""
+    data = _anomaly_data(
+        location, service_type, aspect, severity, status, start_date, end_date
+    )
+    active = [
+        item for item in data["alerts"] if item["status"] in {"Open", "Acknowledged"}
+    ]
+    current_month = date.today().strftime("%Y-%m")
+    insufficient = sum(
+        item["data_status"] == "insufficient_data"
+        for item in data["monthly_metrics"]
+        if item["service_type"] == "All services"
+    )
+    return {
+        "open_alerts": sum(item["status"] == "Open" for item in data["alerts"]),
+        "high_severity_alerts": sum(
+            item["severity"] == "High" and item["status"] == "Open"
+            for item in data["alerts"]
+        ),
+        "affected_locations": len({item["location"] for item in active}),
+        "new_alerts_this_month": sum(
+            item["created_at"][:7] == current_month for item in data["alerts"]
+        ),
+        "insufficient_location_months": insufficient,
+        "data_status": "sufficient"
+        if any(item["data_status"] == "sufficient" for item in data["monthly_metrics"])
+        else "insufficient_data",
+        "alerts": data["alerts"],
+        "monthly_metrics": data["monthly_metrics"],
+    }
+
+
+@router.get("/anomalies/location/{location}")
+def anomalies_by_location(
+    location: str,
+    service_type: str | None = None,
+    aspect: str | None = None,
+    severity: Literal["Low", "Medium", "High"] | None = None,
+    status: Literal["Open", "Acknowledged", "Resolved", "Dismissed"] | None = None,
+    start_date: date | None = None,
+    end_date: date | None = None,
+) -> dict:
+    """Return location-specific alert and monthly trend data."""
+    return _anomaly_data(
+        location, service_type, aspect, severity, status, start_date, end_date
+    )
+
+
+@router.get("/anomalies/trends", response_model=AnomalyTrends)
+def anomaly_trends(
+    location: str | None = None,
+    service_type: str | None = None,
+    aspect: str | None = None,
+    severity: Literal["Low", "Medium", "High"] | None = None,
+    status: Literal["Open", "Acknowledged", "Resolved", "Dismissed"] | None = None,
+    start_date: date | None = None,
+    end_date: date | None = None,
+) -> dict:
+    """Return monthly and aspect metric series for rating, sentiment, and complaint charts."""
+    data = _anomaly_data(
+        location, service_type, aspect, severity, status, start_date, end_date
+    )
+    aspects = [
+        {
+            "location": metric["location"],
+            "service_type": metric["service_type"],
+            "month": metric["month"],
+            "aspect": key,
+            "complaint_count": metric["complaints_by_aspect"].get(key, 0),
+            "complaint_percentage": metric["complaint_percentage_by_aspect"].get(
+                key, 0.0
+            ),
+            "data_status": metric["data_status"],
+        }
+        for metric in data["monthly_metrics"]
+        for key in ASPECTS
+        if not aspect or key == aspect
+    ]
+    return {
+        "monthly_metrics": data["monthly_metrics"],
+        "aspect_metrics": aspects,
+        "data_status": "sufficient"
+        if any(item["data_status"] == "sufficient" for item in data["monthly_metrics"])
+        else "insufficient_data",
+    }
+
+
+@router.get("/anomalies/{alert_id}", response_model=AnomalyAlert)
+def get_anomaly(alert_id: str) -> dict:
+    """Fetch one persisted alert with supporting excerpts."""
+    refreshed = refresh_anomaly_data()
+    alert = next(
+        (item for item in refreshed["alerts"] if item["alert_id"] == alert_id), None
+    )
+    if not alert:
+        raise HTTPException(404, detail={"message": "Anomaly alert not found"})
+    return alert
+
+
+@router.patch("/anomalies/{alert_id}", response_model=AnomalyAlert)
+def update_anomaly(alert_id: str, update: AnomalyStatusUpdate) -> dict:
+    """Update lifecycle status without changing the original alert evidence."""
+    existing = rows("SELECT * FROM anomaly_alerts WHERE alert_id=?", (alert_id,))
+    if not existing:
+        raise HTTPException(404, detail={"message": "Anomaly alert not found"})
+    updated_at = datetime.now(UTC).isoformat()
+    with connect() as db:
+        db.execute(
+            "UPDATE anomaly_alerts SET status=?,updated_at=? WHERE alert_id=?",
+            (update.status, updated_at, alert_id),
+        )
+    item = rows("SELECT * FROM anomaly_alerts WHERE alert_id=?", (alert_id,))[0]
+    item["supporting_reviews"] = json.loads(item.pop("supporting_excerpts") or "[]")
+    item.pop("supporting_review_ids", None)
+    return item

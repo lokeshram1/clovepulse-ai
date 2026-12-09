@@ -11,6 +11,7 @@ const nav = [
   ["Data Upload", "/upload", "↑"],
   ["Model Insights", "/model", "✳"],
   ["Human Review Queue", "/review-queue", "✓"],
+  ["Anomaly Alerts", "/anomalies", "⚠"],
 ];
 export default function RootLayout({
   children,

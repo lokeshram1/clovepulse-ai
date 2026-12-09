@@ -14,6 +14,11 @@ flowchart LR
   QUEUE -->|Token-authorized correction| DB
   NLP --> REG[SQLite model version registry]
   REG --> UI
+  DB --> AGG[Monthly location/service aggregation]
+  AGG --> BASE[Rolling baseline: z-score or IQR fallback]
+  BASE --> ALERTS[Persisted anomaly alerts + evidence]
+  ALERTS --> UI
+  UI -->|Acknowledge / resolve / dismiss| ALERTS
   DB --> API
   API --> UI
 ```
@@ -23,3 +28,22 @@ The database access boundary is in `backend/app/db`; table definitions and SQL c
 Stage 4 stores prediction confidence, aspect evidence, model name/version, status, creation time, and human-review metadata. Predictions under `PREDICTION_CONFIDENCE_THRESHOLD` (default `0.70`) enter the review queue. Corrections require the `X-Review-Token` configured by `REVIEW_API_KEY`; the default is for local prototype use and should be changed for any shared environment. Original sentiment and aspect outputs are retained in `original_sentiment` and `original_detected_aspects`. Retraining adds a model-version record with the timestamp, training row count, and held-out metrics; the active model is compared with the rule-based baseline.
 
 Aspect confidence is a keyword-evidence heuristic. It is not calibrated probability and should not be read as certainty about a clinical matter. The review workflow supports operational classification only and must not be used for diagnosis or treatment decisions.
+
+## Stage 5 monthly anomaly flow
+
+```mermaid
+flowchart LR
+  Reviews[(Synthetic reviews)] --> M[Group by location, service, and month]
+  M --> Q{At least 5 reviews?}
+  Q -->|No| I[Store metric as insufficient_data; do not alert]
+  Q -->|Yes| MOM[Compute month-over-month changes]
+  MOM --> H{At least 3 eligible history months?}
+  H -->|Yes| Z[Rolling mean and sample SD; absolute z-score threshold]
+  H -->|No| IQR[Tukey IQR fences]
+  Z --> C[Classify severity and attach supporting reviews]
+  IQR --> C
+  C --> A[(Persist immutable alert evidence and mutable lifecycle status)]
+  A --> UI[Filter, inspect charts, acknowledge/resolve/dismiss]
+```
+
+Monthly rows include sentiment rates, ratings, and negative aspect complaint counts and percentages. Baselines use the previous up-to-six eligible monthly points. Z-scores use their mean and sample standard deviation; when fewer than three periods exist, the detector uses 1.5×IQR fences. A zero-variance rolling baseline falls back to IQR. Status updates change only status and `updated_at`; metric values, explanation, method, and supporting excerpts remain unchanged. See the Stage 5 “Responsible Interpretation” section in the README for limitations on acting on alerts.

@@ -10,6 +10,7 @@ ClovePulse AI is an independent review intelligence prototype inspired by public
 - Rule-based sentiment baseline and TF-IDF + LogisticRegression classifier.
 - Model version and evaluation-metric tracking, plus comparison between both models.
 - Confidence-based human review queue with token-authorized sentiment/aspect corrections. Original model results remain stored.
+- Stage 5 monthly location/service anomaly metrics with z-score/IQR detection, evidence-backed alerts, filters, trend charts, and an alert lifecycle.
 - 300 bundled synthetic reviews in `data/synthetic_reviews.csv`.
 
 ## Local setup (PowerShell)
@@ -66,16 +67,39 @@ Predictions below `PREDICTION_CONFIDENCE_THRESHOLD` (default `0.70`) enter the r
 
 Prediction and queue endpoints support location, sentiment, confidence-range, status, and review-date filters. The SQL startup migration preserves predictions made by the earlier schema.
 
+## Stage 5: location-level anomaly detection
+
+The Anomaly Alerts page summarizes open and high-severity alerts, affected locations, and alerts created this month. Filters cover location, service type, aspect, severity, status, and inclusive month date ranges. Alert details include the comparison period, statistical evidence, supporting synthetic review IDs/excerpts, and acknowledge/resolve/dismiss actions. Status changes update `updated_at` without changing the original metric evidence.
+
+Monthly metrics aggregate each location and service type for review count, mean rating, positive/neutral/negative sentiment rates, negative-review count, and negative complaints per aspect. Month-over-month rating changes include absolute and relative changes; negative sentiment changes include percentage points and safe relative changes. A location/service/month with fewer than five reviews is labeled `insufficient_data` and is never used as a current alert period.
+
+Anomaly baselines use the previous up-to-six eligible months. With at least three prior months, detection uses a rolling mean and sample standard deviation; an absolute z-score at or above `ANOMALY_Z_SCORE_THRESHOLD` (default `2.0`) is flagged. With fewer than three historical periods, detection falls back to Tukey's 1.5×IQR fences. When rolling standard deviation is zero, the IQR rule is used and labeled as a zero-variance fallback. `ANOMALY_MINIMUM_REVIEWS` controls the minimum-data gate (default `5`). Severity is Low below 2.5 evidence units, Medium from 2.5, and High at 3.5 or for a repeated anomaly of the same metric/aspect.
+
+Example: “Wait-time complaints changed from 12.00 to 31.00. The current value is 2.40 evidence units above the historical baseline using rolling z-score; classified low.” Values and severity are calculated from the uploaded synthetic dataset and are only illustrative.
+
+Endpoints: `GET /api/v1/anomalies`, `/summary`, `/{alert_id}`, `/location/{location}`, `/trends`, and `PATCH /api/v1/anomalies/{alert_id}`. Anomaly filters accept `location`, `service_type`, `aspect`, `severity`, `status`, `start_date`, and `end_date` where applicable.
+
+### Responsible Interpretation
+
+- An anomaly is not proof of a problem.
+- Small sample sizes can be misleading; the minimum review rule does not remove all statistical uncertainty.
+- Managers must review the supporting feedback and operational context before responding.
+- The system does not diagnose patients or recommend treatment.
+- Synthetic data does not represent real-world performance or any actual Clove Dental location.
+- Alerts are decision-support signals only.
+
 ## Verification
 
 ```powershell
 python -m pytest -q
 python -m ruff check backend\app backend\scripts backend\tests backend\main.py
+python -m ruff check backend\app backend\scripts backend\tests backend\main.py
 python -m ruff format --check backend\app backend\scripts backend\tests backend\main.py
 cd frontend
 npm run typecheck
 npm run build
-npx prettier --check "src/**/*.{ts,tsx,css}" "*.{json,mjs,ts}"
+npm run test:ui-validation
+npx prettier --check "src/**/*.{ts,tsx,css}" "tests/**/*.mjs" "*.{json,mjs,ts}"
 ```
 
 Model evaluation labels are derived from synthetic ratings. The resulting accuracy is not an estimate of performance on real reviews. Aspect confidence is a keyword-evidence score, not a calibrated probability.

@@ -90,6 +90,70 @@ export type ModelInfo = {
   evaluation_metrics?: ModelMetrics;
   active?: boolean;
 };
+export type SupportingReview = { review_id: string; excerpt: string };
+export type AnomalyAlert = {
+  alert_id: string;
+  location: string;
+  service_type: string | null;
+  aspect: string | null;
+  metric_name: string;
+  current_value: number;
+  baseline_value: number;
+  absolute_change: number;
+  percentage_change: number | null;
+  detection_method: string;
+  severity: "Low" | "Medium" | "High";
+  evidence_score: number;
+  current_month: string;
+  comparison_period: string;
+  explanation: string;
+  supporting_review_count: number;
+  supporting_reviews: SupportingReview[];
+  status: "Open" | "Acknowledged" | "Resolved" | "Dismissed";
+  created_at: string;
+  updated_at: string;
+};
+export type LocationMetric = {
+  location: string;
+  service_type: string;
+  month: string;
+  total_review_count: number;
+  average_rating: number | null;
+  positive_percentage: number | null;
+  neutral_percentage: number | null;
+  negative_percentage: number | null;
+  negative_review_count: number;
+  complaints_by_aspect: Record<string, number>;
+  complaint_percentage_by_aspect: Record<string, number>;
+  month_over_month_rating_change: number | null;
+  month_over_month_rating_percentage_change: number | null;
+  month_over_month_negative_change_percentage_points: number | null;
+  month_over_month_negative_percentage_change: number | null;
+  data_status: "sufficient" | "insufficient_data";
+};
+export type AnomalySummary = {
+  open_alerts: number;
+  high_severity_alerts: number;
+  affected_locations: number;
+  new_alerts_this_month: number;
+  insufficient_location_months: number;
+  data_status: "sufficient" | "insufficient_data";
+  alerts: AnomalyAlert[];
+  monthly_metrics: LocationMetric[];
+};
+export type AnomalyTrends = {
+  monthly_metrics: LocationMetric[];
+  aspect_metrics: Array<{
+    location: string;
+    service_type: string;
+    month: string;
+    aspect: string;
+    complaint_count: number;
+    complaint_percentage: number;
+    data_status: "sufficient" | "insufficient_data";
+  }>;
+  data_status: "sufficient" | "insufficient_data";
+};
 const API = process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000";
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${API}${path}`, { ...init, cache: "no-store" });
@@ -139,4 +203,19 @@ export const updatePrediction = (
       detected_aspects: detectedAspects,
       reviewed_by: reviewedBy,
     }),
+  });
+export const getAnomalySummary = (query = "") =>
+  request<AnomalySummary>(
+    `/api/v1/anomalies/summary${query ? `?${query}` : ""}`,
+  );
+export const getAnomalyTrends = (query = "") =>
+  request<AnomalyTrends>(`/api/v1/anomalies/trends${query ? `?${query}` : ""}`);
+export const updateAnomalyStatus = (
+  alertId: string,
+  status: "Acknowledged" | "Resolved" | "Dismissed",
+) =>
+  request<AnomalyAlert>(`/api/v1/anomalies/${alertId}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ status }),
   });

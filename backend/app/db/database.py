@@ -40,6 +40,25 @@ CREATE TABLE IF NOT EXISTS model_versions (
  training_dataset_size INTEGER NOT NULL, evaluation_metrics TEXT NOT NULL,
  active INTEGER NOT NULL DEFAULT 0 CHECK(active IN (0,1))
 );
+CREATE TABLE IF NOT EXISTS monthly_metrics (
+ metric_key TEXT PRIMARY KEY, location TEXT NOT NULL, service_type TEXT NOT NULL,
+ metric_month TEXT NOT NULL, total_review_count INTEGER NOT NULL,
+ metrics_json TEXT NOT NULL, updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_monthly_metrics_location_month ON monthly_metrics(location, metric_month);
+CREATE TABLE IF NOT EXISTS anomaly_alerts (
+ alert_id TEXT PRIMARY KEY, location TEXT NOT NULL, service_type TEXT,
+ aspect TEXT, metric_name TEXT NOT NULL, current_value REAL NOT NULL,
+ baseline_value REAL NOT NULL, absolute_change REAL NOT NULL,
+ percentage_change REAL, detection_method TEXT NOT NULL, severity TEXT NOT NULL,
+ evidence_score REAL NOT NULL, current_month TEXT NOT NULL,
+ comparison_period TEXT NOT NULL, explanation TEXT NOT NULL,
+ supporting_review_count INTEGER NOT NULL, supporting_review_ids TEXT NOT NULL,
+ supporting_excerpts TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'Open'
+  CHECK(status IN ('Open','Acknowledged','Resolved','Dismissed')),
+ created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_anomaly_alerts_location_month ON anomaly_alerts(location, current_month);
 """
 
 

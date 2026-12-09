@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     model_dir: str = str(ROOT / "artifacts")
     prediction_confidence_threshold: float = Field(default=0.70, ge=0.0, le=1.0)
     review_api_key: str = "clovepulse-local-review"
+    anomaly_z_score_threshold: float = Field(default=2.0, gt=0.0, le=10.0)
+    anomaly_minimum_reviews: int = Field(default=5, ge=1, le=1000)
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     @property
