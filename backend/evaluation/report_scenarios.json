@@ -1,0 +1,13 @@
+[
+  {"report_month":"2025-01","expected_synthetic":true,"scenario":"First-period baseline; no prior comparison"},
+  {"report_month":"2025-02","expected_synthetic":true,"scenario":"Month-over-month comparison and sentiment mix"},
+  {"report_month":"2025-03","expected_synthetic":true,"scenario":"Location and service aggregation"},
+  {"report_month":"2025-04","expected_synthetic":true,"scenario":"Aspect-theme aggregation"},
+  {"report_month":"2025-05","expected_synthetic":true,"scenario":"Review-volume comparison"},
+  {"report_month":"2025-06","expected_synthetic":true,"scenario":"Evidence excerpt inclusion"},
+  {"report_month":"2025-07","expected_synthetic":true,"scenario":"Anomaly alert comparison"},
+  {"report_month":"2025-08","expected_synthetic":true,"scenario":"Service-level sentiment comparison"},
+  {"report_month":"2025-09","expected_synthetic":true,"scenario":"Location complaint theme comparison"},
+  {"report_month":"2025-10","expected_synthetic":true,"scenario":"Late-year synthetic reporting period"},
+  {"report_month":"2026-12","expected_synthetic":true,"scenario":"Missing-data handling"}
+]

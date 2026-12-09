@@ -387,11 +387,14 @@ def _source_documents(filters: dict[str, Any]) -> list[dict[str, Any]]:
     return documents
 
 
-def retrieve(request: AssistantQuery) -> tuple[list[RetrievalSource], dict[str, Any]]:
+def retrieve(
+    request: AssistantQuery, *, refresh: bool = True
+) -> tuple[list[RetrievalSource], dict[str, Any]]:
     """Retrieve top-k evidence using TF-IDF cosine similarity and metadata filters."""
-    from app.services.anomaly import refresh_anomaly_data
+    if refresh:
+        from app.services.anomaly import refresh_anomaly_data
 
-    refresh_anomaly_data()
+        refresh_anomaly_data()
     understood = understand_question(request)
     top_k = request.top_k or get_settings().rag_top_k or DEFAULT_TOP_K
     filters = {

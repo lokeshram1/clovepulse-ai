@@ -219,6 +219,119 @@ export type RagEvaluation = {
   average_response_latency_ms?: number;
   note?: string;
 };
+export type ReportKPI = {
+  total_reviews: number;
+  previous_total_reviews: number;
+  review_volume_change: number;
+  review_volume_change_percentage: number | null;
+  average_rating: number | null;
+  previous_average_rating: number | null;
+  rating_change: number | null;
+  positive_sentiment_percentage: number | null;
+  previous_positive_sentiment_percentage: number | null;
+  positive_change_percentage_points: number | null;
+  neutral_sentiment_percentage: number | null;
+  previous_neutral_sentiment_percentage: number | null;
+  neutral_change_percentage_points: number | null;
+  negative_sentiment_percentage: number | null;
+  previous_negative_sentiment_percentage: number | null;
+  negative_change_percentage_points: number | null;
+  open_anomalies: number;
+  high_severity_anomalies: number;
+};
+export type MonthlyReport = {
+  report_id: string;
+  report_month: string;
+  comparison_month: string;
+  generated_at: string;
+  generation_mode: "local" | "llm" | "local_fallback";
+  dataset_type: "synthetic";
+  evidence_count: number;
+  report_status: "Generated" | "Incomplete" | "Insufficient data" | "Failed";
+  executive_summary: string;
+  kpis: ReportKPI;
+  limitations: string[];
+  period: {
+    report_month: string;
+    comparison_month: string;
+    start_date: string;
+    end_date: string;
+  };
+  location_filter: string | null;
+  service_filter: string | null;
+  locations: Array<{
+    location: string;
+    review_count: number;
+    average_rating: number | null;
+    positive_sentiment_percentage: number | null;
+    neutral_sentiment_percentage: number | null;
+    negative_sentiment_percentage: number | null;
+    top_negative_aspect: string | null;
+    top_positive_aspect: string | null;
+    rating_change: number | null;
+    review_volume_change: number;
+    alert_count: number;
+  }>;
+  services: Array<{
+    service_type: string;
+    review_count: number;
+    average_rating: number | null;
+    positive_sentiment_percentage: number | null;
+    neutral_sentiment_percentage: number | null;
+    negative_sentiment_percentage: number | null;
+    most_frequent_aspects: string[];
+    rating_change: number | null;
+    review_volume_change: number;
+  }>;
+  top_positive_themes: Array<{
+    aspect: string;
+    review_count: number;
+    sentiment: string;
+    supporting_review_ids: string[];
+  }>;
+  top_negative_themes: Array<{
+    aspect: string;
+    review_count: number;
+    sentiment: string;
+    supporting_review_ids: string[];
+  }>;
+  anomalies: Array<{
+    alert_id: string;
+    location: string;
+    service_type: string | null;
+    aspect: string | null;
+    metric_name: string;
+    severity: "Low" | "Medium" | "High";
+    current_value: number;
+    baseline_value: number;
+    absolute_change: number;
+    detection_method: string;
+    supporting_reviews: SupportingReview[];
+    status: "Open" | "Acknowledged" | "Resolved" | "Dismissed";
+  }>;
+  recommended_follow_up_actions: string[];
+  evidence: Array<{
+    source_type: "review" | "anomaly";
+    review_id: string | null;
+    alert_id: string | null;
+    location: string;
+    review_date: string | null;
+    aspect: string | null;
+    sentiment: string | null;
+    rating: number | null;
+    excerpt: string;
+  }>;
+  data_quality_warnings: string[];
+  chart_data: Record<string, Array<Record<string, string | number | null>>>;
+};
+export type MonthlyReportRequest = {
+  report_month: string;
+  location?: string;
+  service_type?: string;
+  generation_mode: "local" | "llm";
+  include_evidence: boolean;
+  evidence_limit: number;
+};
 export const queryAssistant = (body: AssistantRequest) =>
   request<AssistantResponse>("/api/v1/assistant/query", {
     method: "POST",
@@ -250,6 +363,28 @@ export const getAssistantHealth = () =>
   }>("/api/v1/assistant/health");
 export const getRagEvaluation = () =>
   request<RagEvaluation>("/api/v1/assistant/metrics");
+export const getReportMonths = () =>
+  request<{ items: string[] }>("/api/v1/reports/months");
+export const generateMonthlyReport = (body: MonthlyReportRequest) =>
+  request<MonthlyReport>("/api/v1/reports/monthly", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+export const getMonthlyReport = (month: string, query = "") =>
+  request<MonthlyReport>(
+    `/api/v1/reports/monthly/${encodeURIComponent(month)}${query ? `?${query}` : ""}`,
+  );
+export const getMonthlyReportEvidence = (month: string, query = "") =>
+  request<{ items: MonthlyReport["evidence"]; total: number }>(
+    `/api/v1/reports/monthly/${encodeURIComponent(month)}/evidence${query ? `?${query}` : ""}`,
+  );
+export const reportDownloadUrl = (
+  month: string,
+  format: "json" | "html",
+  query = "",
+) =>
+  `${API}/api/v1/reports/monthly/${encodeURIComponent(month)}/download/${format}${query ? `?${query}` : ""}`;
 const API = process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000";
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${API}${path}`, { ...init, cache: "no-store" });

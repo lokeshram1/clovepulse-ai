@@ -223,6 +223,134 @@ class AssistantResponse(BaseModel):
     safety_flag: bool
 
 
+class ReportRequest(BaseModel):
+    report_month: str = Field(pattern=r"^\d{4}-(0[1-9]|1[0-2])$")
+    location: str | None = Field(default=None, max_length=120)
+    service_type: str | None = Field(default=None, max_length=120)
+    generation_mode: Literal["local", "llm"] = "local"
+    include_evidence: bool = True
+    evidence_limit: int = Field(default=30, ge=0, le=100)
+
+
+class ReportPeriod(BaseModel):
+    report_month: str
+    comparison_month: str
+    start_date: date
+    end_date: date
+
+
+class ReportKPI(BaseModel):
+    total_reviews: int
+    previous_total_reviews: int
+    review_volume_change: int
+    review_volume_change_percentage: float | None
+    average_rating: float | None
+    previous_average_rating: float | None
+    rating_change: float | None
+    positive_sentiment_percentage: float | None
+    previous_positive_sentiment_percentage: float | None
+    positive_change_percentage_points: float | None
+    neutral_sentiment_percentage: float | None
+    previous_neutral_sentiment_percentage: float | None
+    neutral_change_percentage_points: float | None
+    negative_sentiment_percentage: float | None
+    previous_negative_sentiment_percentage: float | None
+    negative_change_percentage_points: float | None
+    open_anomalies: int
+    high_severity_anomalies: int
+
+
+class ReportAnomaly(BaseModel):
+    alert_id: str
+    location: str
+    service_type: str | None = None
+    aspect: str | None = None
+    metric_name: str
+    severity: Literal["Low", "Medium", "High"]
+    current_value: float
+    baseline_value: float
+    absolute_change: float
+    detection_method: str
+    supporting_reviews: list[SupportingReview] = Field(default_factory=list)
+    status: Literal["Open", "Acknowledged", "Resolved", "Dismissed"]
+
+
+class ReportTheme(BaseModel):
+    aspect: str
+    review_count: int
+    sentiment: Literal["Positive", "Negative"]
+    supporting_review_ids: list[str] = Field(default_factory=list)
+
+
+class ReportEvidence(BaseModel):
+    source_type: Literal["review", "anomaly"]
+    review_id: str | None = None
+    alert_id: str | None = None
+    location: str
+    review_date: date | None = None
+    aspect: str | None = None
+    sentiment: str | None = None
+    rating: int | None = None
+    excerpt: str
+
+
+class LocationReport(BaseModel):
+    location: str
+    review_count: int
+    average_rating: float | None
+    positive_sentiment_percentage: float | None
+    neutral_sentiment_percentage: float | None
+    negative_sentiment_percentage: float | None
+    top_negative_aspect: str | None
+    top_positive_aspect: str | None
+    rating_change: float | None
+    review_volume_change: int
+    alert_count: int
+
+
+class ServiceReport(BaseModel):
+    service_type: str
+    review_count: int
+    average_rating: float | None
+    positive_sentiment_percentage: float | None
+    neutral_sentiment_percentage: float | None
+    negative_sentiment_percentage: float | None
+    most_frequent_aspects: list[str] = Field(default_factory=list)
+    rating_change: float | None
+    review_volume_change: int
+
+
+class ReportSummary(BaseModel):
+    report_id: str
+    report_month: str
+    comparison_month: str
+    generated_at: str
+    generation_mode: Literal["local", "llm", "local_fallback"]
+    dataset_type: Literal["synthetic"]
+    evidence_count: int
+    report_status: Literal["Generated", "Incomplete", "Insufficient data", "Failed"]
+    executive_summary: str
+    kpis: ReportKPI
+    limitations: list[str]
+
+
+class ManagementReport(ReportSummary):
+    period: ReportPeriod
+    location_filter: str | None = None
+    service_filter: str | None = None
+    locations: list[LocationReport] = Field(default_factory=list)
+    services: list[ServiceReport] = Field(default_factory=list)
+    top_positive_themes: list[ReportTheme] = Field(default_factory=list)
+    top_negative_themes: list[ReportTheme] = Field(default_factory=list)
+    anomalies: list[ReportAnomaly] = Field(default_factory=list)
+    recommended_follow_up_actions: list[str] = Field(default_factory=list)
+    evidence: list[ReportEvidence] = Field(default_factory=list)
+    data_quality_warnings: list[str] = Field(default_factory=list)
+    chart_data: dict[str, list[dict[str, str | int | float | None]]] = Field(
+        default_factory=dict
+    )
+
+
 class ModelInfo(BaseModel):
     model_name: str
     model_version: str

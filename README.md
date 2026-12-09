@@ -13,6 +13,7 @@ ClovePulse AI is an independent review intelligence prototype inspired by public
 - Stage 5 monthly location/service anomaly metrics with z-score/IQR detection, evidence-backed alerts, filters, trend charts, and an alert lifecycle.
 - Stage 6 local evidence-grounded management assistant with TF-IDF/cosine retrieval over reviews, anomaly alerts, and monthly metrics; citations, safety controls, and optional explicitly configured LLM mode.
 - Synthetic RAG evaluation questions and reproducible evaluation output at `backend/artifacts/rag_metrics.json`.
+- Stage 7 monthly management reports with month-over-month KPIs, location/service/aspect analysis, anomaly context, RAG-ranked review evidence, and saved JSON/printable HTML exports.
 - 300 bundled synthetic reviews in `data/synthetic_reviews.csv`.
 
 ## Local setup (PowerShell)
@@ -142,3 +143,57 @@ npx prettier --check "src/**/*.{ts,tsx,css}" "tests/**/*.mjs" "*.{json,mjs,ts}"
 Model evaluation labels are derived from synthetic ratings. The resulting accuracy is not an estimate of performance on real reviews. Aspect confidence is a keyword-evidence score, not a calibrated probability.
 
 See [docs/architecture.md](docs/architecture.md) for the architecture diagram and model limitations.
+
+## Stage 7: Automated Monthly Management Reports
+
+The **Monthly Reports** page generates a typed management report for an available `YYYY-MM` period, optionally filtered by location and service. It compares the selected month with its previous calendar month and calculates review volume, average rating, sentiment shares and changes, themes, location/service performance, stored anomaly alerts, and supporting review excerpts. Aspect-ranked evidence comes from the existing Stage 6 local TF-IDF retrieval service. Reports with fewer than five matching reviews are marked insufficient; comparison months below that threshold are marked incomplete.
+
+Local deterministic summaries are the default. Selecting LLM mode uses the Stage 6 `RAG_LLM_API_KEY`, `RAG_LLM_BASE_URL`, and `RAG_LLM_MODEL` settings only when all are configured. Missing configuration, provider failure, or an uncited response falls back to the local summary. Review text is treated as untrusted evidence, and no API key is returned or logged.
+
+Generated reports are saved under `backend/artifacts/reports/<YYYY-MM>/` as JSON, HTML, and metadata. HTML is the printable export and escapes review content; no PDF dependency is added. Example request:
+
+```json
+{
+  "report_month": "2025-07",
+  "location": "ClovePulse Midtown (fictional)",
+  "service_type": "Cleaning",
+  "generation_mode": "local",
+  "include_evidence": true,
+  "evidence_limit": 40
+}
+```
+
+The report object includes the ID/status, period and comparison month, generation mode, synthetic-data marker, KPIs, themes and source IDs, location/service tables, anomaly details, evidence excerpts, chart-ready data, follow-up suggestions, and limitations. For example, the executive summary reports the current review count and average rating, positive-sentiment point change from the previous month, anomaly count, and cited review/alert IDs. It states when evidence or the comparison period is insufficient.
+
+Illustrative response excerpt (values and IDs here are examples only):
+
+```json
+{
+  "report_month": "2025-07",
+  "comparison_month": "2025-06",
+  "generation_mode": "local",
+  "dataset_type": "synthetic",
+  "report_status": "Generated",
+  "evidence_count": 12,
+  "executive_summary": "In 2025-07, synthetic reviews averaged 4.2/5. Positive sentiment changed by -3.0 percentage points. Supporting IDs: SYN-0001, ALERT-example. These are observations, not confirmed causes."
+}
+```
+
+Endpoints: `POST /api/v1/reports/monthly`, `GET /api/v1/reports/monthly/{report_month}`, `GET /api/v1/reports/monthly/{report_month}/summary`, `GET /api/v1/reports/monthly/{report_month}/evidence`, `GET /api/v1/reports/monthly/{report_month}/download/json`, `GET /api/v1/reports/monthly/{report_month}/download/html`, `GET /api/v1/reports/months`, and `GET /api/v1/reports/health`.
+
+Run the Stage 7 evaluator against an isolated temporary database seeded from the bundled synthetic CSV:
+
+```powershell
+python backend\scripts\evaluate_reports.py
+```
+
+It writes 11-scenario KPI, month-comparison, evidence, anomaly, unsupported-claim, missing-data, and latency checks to `backend/artifacts/report_metrics.json` without changing the application database.
+
+### Responsible Reporting
+
+- Reports are decision-support tools.
+- An anomaly does not prove an operational cause.
+- Recommendations require human review.
+- Synthetic results do not represent actual Clove Dental performance.
+- The system does not diagnose patients or recommend treatment.
+- Small samples can produce misleading trends.

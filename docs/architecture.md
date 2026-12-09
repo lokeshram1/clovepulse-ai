@@ -28,6 +28,20 @@ flowchart LR
   EVID --> ANSWER[Deterministic extractive answer + source citations]
   ANSWER --> UI
   ANSWER -. explicitly configured provider + LLM mode .-> LLM[Optional external LLM]
+  UI -->|Monthly report request| REPORTS[Monthly reports API]
+  REPORTS --> MONTHS[Current and previous calendar-month aggregation]
+  DB --> MONTHS
+  MONTHS --> KPIS[Sentiment, ratings, volume, location/service/aspect KPIs]
+  ALERTS --> REPORT_ALERTS[Month-matched anomaly evidence]
+  MONTHS --> REPORT_RAG[Stage 6 local retrieval for cited review evidence]
+  DB --> REPORT_RAG
+  KPIS --> SUMMARY[Local summary and operational follow-up]
+  REPORT_ALERTS --> SUMMARY
+  REPORT_RAG --> SUMMARY
+  SUMMARY -. explicitly configured provider + LLM mode .-> REPORT_LLM[Optional cited rewrite]
+  SUMMARY --> REPORT_STORE[(Local JSON, HTML, and metadata artifacts)]
+  REPORT_LLM --> REPORT_STORE
+  REPORT_STORE --> UI
   DB --> API
   API --> UI
 ```
@@ -84,3 +98,36 @@ flowchart LR
 ```
 
 Monthly rows include sentiment rates, ratings, and negative aspect complaint counts and percentages. Baselines use the previous up-to-six eligible monthly points. Z-scores use their mean and sample standard deviation; when fewer than three periods exist, the detector uses 1.5×IQR fences. A zero-variance rolling baseline falls back to IQR. Status updates change only status and `updated_at`; metric values, explanation, method, and supporting excerpts remain unchanged. See the Stage 5 “Responsible Interpretation” section in the README for limitations on acting on alerts.
+
+## Stage 7 monthly reporting flow
+
+```mermaid
+flowchart TD
+  UI[Month, location, service, and mode controls] --> API[POST /api/v1/reports/monthly]
+  API --> VALID[Validate YYYY-MM and known filters]
+  VALID --> LOAD[Load current and previous month reviews and latest predictions]
+  LOAD --> AGG[Calculate KPIs, location/service groups, and aspect themes]
+  LOAD --> METRICS[Refresh and read Stage 5 monthly metrics]
+  METRICS --> ALERTS[Attach stored alert status and evidence]
+  LOAD --> RAG[Stage 6 local TF-IDF retrieval for supporting excerpts]
+  AGG --> SUMMARY[Deterministic summary and operational follow-up]
+  ALERTS --> SUMMARY
+  RAG --> SUMMARY
+  SUMMARY --> GATE{LLM explicitly selected and fully configured?}
+  GATE -->|No or unavailable| LOCAL[Keep deterministic summary]
+  GATE -->|Yes| LLM[Optional provider rewrite using supplied facts and citations]
+  LOCAL --> REPORT[Typed report, status, limitations, chart data]
+  LLM --> REPORT
+  REPORT --> STORE[(backend/artifacts/reports/YYYY-MM/ JSON, HTML, metadata)]
+  STORE --> API
+  API --> EXPORT[JSON and printable HTML downloads]
+  EXPORT --> UI
+```
+
+Reports compare calendar months, reuse the Stage 5 alert service, and rank review evidence with the Stage 6 local retriever. They include review IDs, excerpts, alert IDs, and chart-ready data. Samples below the five-review gate are marked insufficient; a sparse comparison month is marked incomplete. HTML export escapes source excerpts and metadata before rendering. Downloads read saved local artifacts.
+
+Optional LLM mode is attempted only if requested and all provider settings are configured. The provider receives calculated report facts and explicitly untrusted review excerpts; uncited output or provider errors keep the deterministic local summary. Report limitations state that results are synthetic, small samples can mislead, anomalies do not prove causes, and the system does not provide medical advice.
+
+### Responsible Reporting
+
+Reports are decision-support tools. An anomaly does not prove an operational cause, and recommendations require human review. Synthetic results do not represent actual Clove Dental performance. Small samples can produce misleading trends. The system does not diagnose patients or recommend treatment.

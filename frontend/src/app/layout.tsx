@@ -13,6 +13,7 @@ const nav = [
   ["Human Review Queue", "/review-queue", "✓"],
   ["Anomaly Alerts", "/anomalies", "⚠"],
   ["AI Assistant", "/assistant", "✧"],
+  ["Monthly Reports", "/reports", "▤"],
 ];
 export default function RootLayout({
   children,

@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Literal
 
 from fastapi import APIRouter, File, Header, HTTPException, UploadFile
+from fastapi.responses import FileResponse
 
 from app.core.config import get_settings
 from app.db.database import connect, rows
@@ -22,10 +23,13 @@ from app.models.schemas import (
     AssistantQuery,
     AssistantResponse,
     AssistantRetrievalResponse,
+    ManagementReport,
     Prediction,
     PredictionList,
     PredictionUpdate,
     PredictRequest,
+    ReportRequest,
+    ReportSummary,
 )
 from app.services.anomaly import ASPECTS, filter_alerts, refresh_anomaly_data
 from app.services.ingestion import read_upload
@@ -33,9 +37,129 @@ from app.services.nlp import detect_aspects, predict, train_model
 from app.services.rag import answer as answer_assistant
 from app.services.rag import retrieve as retrieve_assistant
 from app.services.rag import source_by_id
+from app.services.reports import (
+    available_months,
+    generate_report,
+    load_report,
+    report_files,
+    store_report,
+)
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/v1")
+
+
+@router.post("/reports/monthly", response_model=ManagementReport)
+def create_monthly_report(request: ReportRequest) -> ManagementReport:
+    """Generate and persist a synthetic monthly management report."""
+    try:
+        report = generate_report(request)
+        store_report(report)
+        return report
+    except ValueError as exc:
+        raise HTTPException(422, detail={"message": str(exc)}) from exc
+    except OSError as exc:
+        logger.exception(
+            "Failed to persist monthly report for %s", request.report_month
+        )
+        raise HTTPException(
+            500, detail={"message": "The report was generated but could not be saved"}
+        ) from exc
+
+
+def _stored_report_or_404(
+    report_month: str, location: str | None, service_type: str | None
+) -> ManagementReport:
+    try:
+        report = load_report(report_month, location, service_type)
+    except ValueError as exc:
+        raise HTTPException(422, detail={"message": str(exc)}) from exc
+    except RuntimeError as exc:
+        raise HTTPException(500, detail={"message": str(exc)}) from exc
+    if report is None:
+        raise HTTPException(
+            404, detail={"message": "No saved report matches this month and filters"}
+        )
+    return report
+
+
+@router.get("/reports/monthly/{report_month}", response_model=ManagementReport)
+def get_monthly_report(
+    report_month: str, location: str | None = None, service_type: str | None = None
+) -> ManagementReport:
+    """Load a previously generated monthly report."""
+    return _stored_report_or_404(report_month, location, service_type)
+
+
+@router.get("/reports/monthly/{report_month}/summary", response_model=ReportSummary)
+def get_monthly_report_summary(
+    report_month: str, location: str | None = None, service_type: str | None = None
+) -> ReportSummary:
+    """Return report metadata, executive summary, KPIs, and limitations."""
+    report = _stored_report_or_404(report_month, location, service_type)
+    return ReportSummary.model_validate(report.model_dump())
+
+
+@router.get("/reports/monthly/{report_month}/evidence")
+def get_monthly_report_evidence(
+    report_month: str, location: str | None = None, service_type: str | None = None
+) -> dict:
+    """Return supporting review excerpts and anomaly source references."""
+    report = _stored_report_or_404(report_month, location, service_type)
+    return {"items": report.evidence, "total": report.evidence_count}
+
+
+@router.get("/reports/monthly/{report_month}/download/json")
+def download_monthly_report_json(
+    report_month: str, location: str | None = None, service_type: str | None = None
+) -> FileResponse:
+    """Download saved JSON report."""
+    try:
+        files = report_files(report_month, location, service_type)
+    except ValueError as exc:
+        raise HTTPException(422, detail={"message": str(exc)}) from exc
+    if not files or not files["json"].is_file():
+        raise HTTPException(404, detail={"message": "Saved JSON report not found"})
+    return FileResponse(
+        files["json"],
+        media_type="application/json",
+        filename=f"clovepulse-report-{report_month}.json",
+    )
+
+
+@router.get("/reports/monthly/{report_month}/download/html")
+def download_monthly_report_html(
+    report_month: str, location: str | None = None, service_type: str | None = None
+) -> FileResponse:
+    """Download escaped, printable HTML report."""
+    try:
+        files = report_files(report_month, location, service_type)
+    except ValueError as exc:
+        raise HTTPException(422, detail={"message": str(exc)}) from exc
+    if not files or not files["html"].is_file():
+        raise HTTPException(404, detail={"message": "Saved HTML report not found"})
+    return FileResponse(
+        files["html"],
+        media_type="text/html",
+        filename=f"clovepulse-report-{report_month}.html",
+    )
+
+
+@router.get("/reports/months")
+def get_report_months() -> dict:
+    """List reportable months available in stored reviews."""
+    return {"items": available_months()}
+
+
+@router.get("/reports/health")
+def reports_health() -> dict:
+    """Report monthly-report subsystem readiness without exposing settings."""
+    return {
+        "status": "ok",
+        "storage": "local_artifacts",
+        "generation_mode": "deterministic_local",
+        "available_months": len(available_months()),
+    }
 
 
 @router.post("/assistant/query", response_model=AssistantResponse)
