@@ -1,0 +1,102 @@
+{
+  "model_name": "tfidf-logistic-regression",
+  "model_version": "1.0.0-20261209T190948Z",
+  "training_timestamp": "2026-12-09T19:09:48.632014+00:00",
+  "training_dataset_size": 300,
+  "accuracy": 1.0,
+  "precision": 1.0,
+  "recall": 1.0,
+  "f1": 1.0,
+  "labels": [
+    "Negative",
+    "Neutral",
+    "Positive"
+  ],
+  "confusion_matrix": [
+    [
+      10,
+      0,
+      0
+    ],
+    [
+      0,
+      14,
+      0
+    ],
+    [
+      0,
+      0,
+      51
+    ]
+  ],
+  "classification_report": {
+    "Negative": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 10.0
+    },
+    "Neutral": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 14.0
+    },
+    "Positive": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 51.0
+    },
+    "accuracy": 1.0,
+    "macro avg": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 75.0
+    },
+    "weighted avg": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 75.0
+    }
+  },
+  "test_rows": 75,
+  "confidence_distribution": {
+    "bands": {
+      "low_confidence_band": 0,
+      "medium_confidence_band": 4,
+      "high_confidence_band": 71
+    },
+    "low_confidence_count": 4,
+    "low_confidence_percentage": 5.33,
+    "threshold": 0.7,
+    "band_boundaries": {
+      "low_upper_exclusive": 0.5,
+      "high_lower_inclusive": 0.7
+    },
+    "sample_size": 75
+  },
+  "low_confidence_predictions": 4,
+  "low_confidence_percentage": 5.33,
+  "confidence_threshold": 0.7,
+  "model_comparison": [
+    {
+      "model_name": "rule-based-baseline",
+      "accuracy": 0.76,
+      "precision": 0.8384479717813051,
+      "recall": 0.76,
+      "f1": 0.7740729084710203
+    },
+    {
+      "model_name": "tfidf-logistic-regression",
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    }
+  ],
+  "better_model": "tfidf-logistic-regression",
+  "active_model": "tfidf-logistic-regression"
+}

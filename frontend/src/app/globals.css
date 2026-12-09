@@ -1,0 +1,46 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f7f8f5;
+  color: #192823;
+  font-family: Arial, Helvetica, sans-serif;
+}
+button,
+input,
+select {
+  font: inherit;
+}
+.card {
+  background: white;
+  border: 1px solid #e6ebe7;
+  border-radius: 16px;
+  padding: 22px;
+  box-shadow: 0 3px 12px #18271d08;
+}
+.muted {
+  color: #748078;
+}
+.navlink {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  color: #637169;
+  border-radius: 10px;
+  text-decoration: none;
+  font-size: 14px;
+}
+.navlink:hover,
+.navlink.active {
+  background: #e8f3ed;
+  color: #245d48;
+  font-weight: 600;
+}
+.table-wrap {
+  overflow: auto;
+}

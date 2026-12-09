@@ -1,0 +1,15 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+coverage.xml
+.env
+.env.*
+!.env.example
+backend/data/*.sqlite3
+backend/artifacts/*.joblib
+frontend/node_modules/
+frontend/.next/
+frontend/out/

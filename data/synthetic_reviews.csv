@@ -1,0 +1,301 @@
+review_id,location,review_date,rating,service_type,review_text
+SYN-0001,ClovePulse Midtown (fictional),2025-12-06,3,Root canal,I had a routine checkup and received basic information. The appointment was clearly explained
+SYN-0002,ClovePulse Lakeside (fictional),2025-07-17,5,Root canal,"A great visit, helpful team and excellent communication"
+SYN-0003,ClovePulse Lakeside (fictional),2025-09-27,3,Consultation,The appointment was ordinary with no major issues
+SYN-0004,ClovePulse North Park (fictional),2025-10-09,5,Root canal,Scheduling was easy and the appointment started on time
+SYN-0005,ClovePulse Midtown (fictional),2026-02-26,4,Filling,Scheduling was easy and the appointment started on time
+SYN-0006,ClovePulse Lakeside (fictional),2026-04-02,5,Whitening,Scheduling was easy and the appointment started on time
+SYN-0007,ClovePulse North Park (fictional),2025-08-05,4,Orthodontics,The staff were friendly and welcoming
+SYN-0008,ClovePulse North Park (fictional),2026-05-30,3,Cleaning,The visit was fine and everything was as expected. The appointment was helpful
+SYN-0009,ClovePulse Midtown (fictional),2026-06-04,4,Consultation,The dentist explained everything clearly
+SYN-0010,ClovePulse Midtown (fictional),2026-07-09,4,Orthodontics,The staff were friendly and welcoming
+SYN-0011,ClovePulse Lakeside (fictional),2025-06-21,4,Whitening,"A great visit, helpful team and excellent communication"
+SYN-0012,ClovePulse North Park (fictional),2025-07-18,4,Filling,Insurance coverage was explained clearly
+SYN-0013,ClovePulse North Park (fictional),2025-05-25,4,Filling,"A great visit, helpful team and excellent communication"
+SYN-0014,ClovePulse Westside (fictional),2025-05-11,4,Filling,They were gentle and made me comfortable
+SYN-0015,ClovePulse Midtown (fictional),2026-06-21,5,Root canal,They were gentle and made me comfortable. The appointment was helpful
+SYN-0016,ClovePulse Midtown (fictional),2025-12-04,4,Cleaning,Insurance coverage was explained clearly
+SYN-0017,ClovePulse North Park (fictional),2025-06-15,3,Consultation,I had a routine checkup and received basic information
+SYN-0018,ClovePulse North Park (fictional),2025-07-26,3,Root canal,"The service was acceptable, though the visit felt standard"
+SYN-0019,ClovePulse Westside (fictional),2026-02-04,4,Consultation,Insurance coverage was explained clearly
+SYN-0020,ClovePulse Midtown (fictional),2026-01-24,2,Cleaning,Scheduling was confusing and I had to reschedule
+SYN-0021,ClovePulse Midtown (fictional),2026-02-23,4,Orthodontics,The clinic was clean and tidy
+SYN-0022,ClovePulse North Park (fictional),2026-03-03,4,Cleaning,"A great visit, helpful team and excellent communication. The appointment was helpful"
+SYN-0023,ClovePulse North Park (fictional),2026-04-03,5,Orthodontics,The clinic was clean and tidy
+SYN-0024,ClovePulse Westside (fictional),2025-10-06,4,Cleaning,They were gentle and made me comfortable
+SYN-0025,ClovePulse North Park (fictional),2025-04-20,4,Consultation,The dentist explained everything clearly
+SYN-0026,ClovePulse Midtown (fictional),2025-06-24,3,Root canal,I had a routine checkup and received basic information
+SYN-0027,ClovePulse Lakeside (fictional),2025-01-14,4,Whitening,They were gentle and made me comfortable
+SYN-0028,ClovePulse North Park (fictional),2026-04-16,4,Cleaning,They were gentle and made me comfortable
+SYN-0029,ClovePulse North Park (fictional),2025-04-24,5,Orthodontics,"A great visit, helpful team and excellent communication. The appointment was clean"
+SYN-0030,ClovePulse Midtown (fictional),2025-07-12,4,Root canal,The clinic was clean and tidy
+SYN-0031,ClovePulse Midtown (fictional),2025-02-03,5,Whitening,The clinic was clean and tidy
+SYN-0032,ClovePulse Westside (fictional),2025-06-12,5,Consultation,"A great visit, helpful team and excellent communication"
+SYN-0033,ClovePulse Midtown (fictional),2025-07-26,3,Orthodontics,The visit was fine and everything was as expected
+SYN-0034,ClovePulse Midtown (fictional),2026-05-31,2,Root canal,The room did not look clean and I felt uncomfortable
+SYN-0035,ClovePulse Midtown (fictional),2026-06-12,5,Whitening,"A great visit, helpful team and excellent communication"
+SYN-0036,ClovePulse Lakeside (fictional),2026-07-17,5,Cleaning,The staff were friendly and welcoming. The appointment was clean
+SYN-0037,ClovePulse North Park (fictional),2026-02-05,4,Whitening,The clinic was clean and tidy
+SYN-0038,ClovePulse Lakeside (fictional),2026-04-12,4,Root canal,Scheduling was easy and the appointment started on time
+SYN-0039,ClovePulse Westside (fictional),2025-09-18,5,Orthodontics,The staff were friendly and welcoming
+SYN-0040,ClovePulse Midtown (fictional),2025-04-01,4,Root canal,Scheduling was easy and the appointment started on time
+SYN-0041,ClovePulse North Park (fictional),2026-06-05,4,Filling,Scheduling was easy and the appointment started on time
+SYN-0042,ClovePulse Midtown (fictional),2025-06-12,4,Root canal,The clinic was clean and tidy
+SYN-0043,ClovePulse Midtown (fictional),2026-05-16,2,Filling,I waited a long time before being seen. The appointment was helpful
+SYN-0044,ClovePulse North Park (fictional),2025-12-12,3,Filling,I had a routine checkup and received basic information
+SYN-0045,ClovePulse Midtown (fictional),2026-06-02,4,Root canal,The clinic was clean and tidy
+SYN-0046,ClovePulse Lakeside (fictional),2025-11-11,5,Consultation,The clinic was clean and tidy
+SYN-0047,ClovePulse Midtown (fictional),2025-12-10,4,Consultation,The staff were friendly and welcoming
+SYN-0048,ClovePulse Lakeside (fictional),2026-01-31,4,Cleaning,The staff were friendly and welcoming
+SYN-0049,ClovePulse Midtown (fictional),2025-03-21,4,Whitening,The staff were friendly and welcoming
+SYN-0050,ClovePulse Westside (fictional),2025-05-17,5,Filling,Scheduling was easy and the appointment started on time. The appointment was a little delayed
+SYN-0051,ClovePulse Lakeside (fictional),2026-08-10,2,Consultation,The dentist did not explain the process and it was painful
+SYN-0052,ClovePulse Westside (fictional),2025-11-26,1,Cleaning,The dentist did not explain the process and it was painful
+SYN-0053,ClovePulse Westside (fictional),2025-06-27,5,Orthodontics,Insurance coverage was explained clearly
+SYN-0054,ClovePulse Westside (fictional),2026-07-11,4,Filling,They were gentle and made me comfortable
+SYN-0055,ClovePulse North Park (fictional),2026-03-18,4,Cleaning,Scheduling was easy and the appointment started on time
+SYN-0056,ClovePulse Midtown (fictional),2026-06-14,5,Root canal,The staff were friendly and welcoming
+SYN-0057,ClovePulse Lakeside (fictional),2026-04-13,5,Filling,They were gentle and made me comfortable. The appointment was clean
+SYN-0058,ClovePulse Midtown (fictional),2025-01-09,3,Consultation,I had a routine checkup and received basic information
+SYN-0059,ClovePulse Midtown (fictional),2025-08-11,5,Whitening,The dentist explained everything clearly
+SYN-0060,ClovePulse Lakeside (fictional),2025-04-03,4,Root canal,They were gentle and made me comfortable
+SYN-0061,ClovePulse Westside (fictional),2025-03-05,3,Root canal,The visit was fine and everything was as expected
+SYN-0062,ClovePulse North Park (fictional),2026-01-17,1,Cleaning,The staff seemed rude and communication was poor
+SYN-0063,ClovePulse Midtown (fictional),2026-02-09,5,Filling,The clinic was clean and tidy
+SYN-0064,ClovePulse Midtown (fictional),2025-10-29,4,Root canal,"A great visit, helpful team and excellent communication. The appointment was a little delayed"
+SYN-0065,ClovePulse Westside (fictional),2026-02-11,3,Whitening,The appointment was ordinary with no major issues
+SYN-0066,ClovePulse Midtown (fictional),2025-02-28,4,Whitening,Insurance coverage was explained clearly
+SYN-0067,ClovePulse Midtown (fictional),2025-04-21,5,Root canal,The dentist explained everything clearly
+SYN-0068,ClovePulse North Park (fictional),2026-06-16,5,Filling,The clinic was clean and tidy
+SYN-0069,ClovePulse Lakeside (fictional),2025-07-30,3,Whitening,The appointment was ordinary with no major issues
+SYN-0070,ClovePulse North Park (fictional),2025-12-09,1,Orthodontics,The staff seemed rude and communication was poor
+SYN-0071,ClovePulse Westside (fictional),2025-10-29,1,Filling,The dentist did not explain the process and it was painful. The appointment was a little delayed
+SYN-0072,ClovePulse Midtown (fictional),2025-03-31,5,Whitening,Scheduling was easy and the appointment started on time
+SYN-0073,ClovePulse Lakeside (fictional),2025-01-23,4,Consultation,The clinic was clean and tidy
+SYN-0074,ClovePulse Lakeside (fictional),2025-11-15,4,Whitening,"A great visit, helpful team and excellent communication"
+SYN-0075,ClovePulse Westside (fictional),2026-01-01,5,Cleaning,The clinic was clean and tidy
+SYN-0076,ClovePulse Lakeside (fictional),2026-01-17,5,Cleaning,Scheduling was easy and the appointment started on time
+SYN-0077,ClovePulse North Park (fictional),2026-08-16,3,Root canal,The visit was fine and everything was as expected
+SYN-0078,ClovePulse Midtown (fictional),2026-07-29,1,Root canal,Scheduling was confusing and I had to reschedule. The appointment was helpful
+SYN-0079,ClovePulse Lakeside (fictional),2026-07-03,3,Orthodontics,I had a routine checkup and received basic information
+SYN-0080,ClovePulse North Park (fictional),2026-03-01,4,Consultation,The staff were friendly and welcoming
+SYN-0081,ClovePulse Lakeside (fictional),2025-06-04,5,Cleaning,Scheduling was easy and the appointment started on time
+SYN-0082,ClovePulse Midtown (fictional),2026-04-03,2,Cleaning,Scheduling was confusing and I had to reschedule
+SYN-0083,ClovePulse Westside (fictional),2025-12-02,4,Whitening,The dentist explained everything clearly
+SYN-0084,ClovePulse Midtown (fictional),2025-11-13,5,Whitening,The dentist explained everything clearly
+SYN-0085,ClovePulse North Park (fictional),2025-03-05,3,Cleaning,The appointment was ordinary with no major issues. The appointment was helpful
+SYN-0086,ClovePulse Westside (fictional),2026-05-26,5,Root canal,They were gentle and made me comfortable
+SYN-0087,ClovePulse Midtown (fictional),2025-12-12,5,Root canal,The clinic was clean and tidy
+SYN-0088,ClovePulse Midtown (fictional),2025-08-15,5,Consultation,They were gentle and made me comfortable
+SYN-0089,ClovePulse Westside (fictional),2026-04-27,5,Filling,They were gentle and made me comfortable
+SYN-0090,ClovePulse Midtown (fictional),2025-07-06,2,Whitening,The room did not look clean and I felt uncomfortable
+SYN-0091,ClovePulse Lakeside (fictional),2025-03-28,2,Orthodontics,Insurance billing was unclear and the claim took time
+SYN-0092,ClovePulse Westside (fictional),2025-07-13,3,Whitening,"The service was acceptable, though the visit felt standard. The appointment was clean"
+SYN-0093,ClovePulse Lakeside (fictional),2026-01-03,5,Filling,Scheduling was easy and the appointment started on time
+SYN-0094,ClovePulse North Park (fictional),2026-02-06,3,Whitening,The visit was fine and everything was as expected
+SYN-0095,ClovePulse Midtown (fictional),2026-04-01,3,Consultation,The appointment was ordinary with no major issues
+SYN-0096,ClovePulse North Park (fictional),2025-03-18,3,Whitening,I had a routine checkup and received basic information
+SYN-0097,ClovePulse Midtown (fictional),2025-12-01,4,Filling,"A great visit, helpful team and excellent communication"
+SYN-0098,ClovePulse Midtown (fictional),2026-03-08,3,Whitening,"The service was acceptable, though the visit felt standard"
+SYN-0099,ClovePulse North Park (fictional),2026-04-07,4,Consultation,The dentist explained everything clearly. The appointment was helpful
+SYN-0100,ClovePulse Westside (fictional),2026-07-19,5,Cleaning,They were gentle and made me comfortable
+SYN-0101,ClovePulse Lakeside (fictional),2025-10-25,4,Filling,They were gentle and made me comfortable
+SYN-0102,ClovePulse Westside (fictional),2025-03-14,4,Filling,They were gentle and made me comfortable
+SYN-0103,ClovePulse North Park (fictional),2025-01-28,4,Cleaning,The dentist explained everything clearly
+SYN-0104,ClovePulse Westside (fictional),2025-08-22,5,Orthodontics,Insurance coverage was explained clearly
+SYN-0105,ClovePulse Westside (fictional),2025-11-28,5,Orthodontics,Scheduling was easy and the appointment started on time
+SYN-0106,ClovePulse Westside (fictional),2026-04-25,5,Cleaning,The staff were friendly and welcoming. The appointment was clean
+SYN-0107,ClovePulse North Park (fictional),2025-04-25,4,Root canal,The dentist explained everything clearly
+SYN-0108,ClovePulse Midtown (fictional),2026-07-17,5,Whitening,The staff were friendly and welcoming
+SYN-0109,ClovePulse Lakeside (fictional),2025-05-09,4,Cleaning,The clinic was clean and tidy
+SYN-0110,ClovePulse Midtown (fictional),2025-04-24,5,Whitening,"A great visit, helpful team and excellent communication"
+SYN-0111,ClovePulse Westside (fictional),2026-02-19,5,Whitening,Scheduling was easy and the appointment started on time
+SYN-0112,ClovePulse Lakeside (fictional),2026-06-29,2,Filling,The room did not look clean and I felt uncomfortable
+SYN-0113,ClovePulse Westside (fictional),2026-08-21,2,Root canal,I waited a long time before being seen. The appointment was clearly explained
+SYN-0114,ClovePulse Midtown (fictional),2026-02-07,4,Consultation,The dentist explained everything clearly
+SYN-0115,ClovePulse Westside (fictional),2025-07-14,2,Root canal,Insurance billing was unclear and the claim took time
+SYN-0116,ClovePulse Westside (fictional),2025-12-24,3,Orthodontics,"The service was acceptable, though the visit felt standard"
+SYN-0117,ClovePulse Lakeside (fictional),2025-01-25,4,Root canal,"A great visit, helpful team and excellent communication"
+SYN-0118,ClovePulse Midtown (fictional),2025-06-03,3,Root canal,The visit was fine and everything was as expected
+SYN-0119,ClovePulse Midtown (fictional),2025-05-10,4,Whitening,The dentist explained everything clearly
+SYN-0120,ClovePulse North Park (fictional),2025-07-15,3,Filling,The appointment was ordinary with no major issues. The appointment was a little delayed
+SYN-0121,ClovePulse Midtown (fictional),2025-08-05,1,Whitening,The room did not look clean and I felt uncomfortable
+SYN-0122,ClovePulse North Park (fictional),2025-10-29,4,Cleaning,The staff were friendly and welcoming
+SYN-0123,ClovePulse Lakeside (fictional),2025-07-02,4,Cleaning,They were gentle and made me comfortable
+SYN-0124,ClovePulse Lakeside (fictional),2025-12-11,2,Consultation,Insurance billing was unclear and the claim took time
+SYN-0125,ClovePulse Lakeside (fictional),2025-09-22,4,Consultation,"A great visit, helpful team and excellent communication"
+SYN-0126,ClovePulse Midtown (fictional),2025-06-29,4,Orthodontics,The clinic was clean and tidy
+SYN-0127,ClovePulse North Park (fictional),2026-03-14,5,Whitening,The clinic was clean and tidy. The appointment was helpful
+SYN-0128,ClovePulse Westside (fictional),2026-02-16,2,Root canal,The room did not look clean and I felt uncomfortable
+SYN-0129,ClovePulse Westside (fictional),2025-09-02,3,Root canal,I had a routine checkup and received basic information
+SYN-0130,ClovePulse North Park (fictional),2025-11-08,5,Consultation,The clinic was clean and tidy
+SYN-0131,ClovePulse Midtown (fictional),2025-10-03,3,Consultation,The appointment was ordinary with no major issues
+SYN-0132,ClovePulse Midtown (fictional),2026-03-11,3,Consultation,The appointment was ordinary with no major issues
+SYN-0133,ClovePulse Lakeside (fictional),2025-05-14,5,Cleaning,Scheduling was easy and the appointment started on time
+SYN-0134,ClovePulse Midtown (fictional),2026-03-09,5,Cleaning,The staff were friendly and welcoming. The appointment was helpful
+SYN-0135,ClovePulse Lakeside (fictional),2025-04-09,4,Root canal,"A great visit, helpful team and excellent communication"
+SYN-0136,ClovePulse Midtown (fictional),2026-02-16,5,Whitening,"A great visit, helpful team and excellent communication"
+SYN-0137,ClovePulse Lakeside (fictional),2025-02-03,5,Orthodontics,The staff were friendly and welcoming
+SYN-0138,ClovePulse Lakeside (fictional),2026-03-08,5,Root canal,They were gentle and made me comfortable
+SYN-0139,ClovePulse Midtown (fictional),2026-04-13,3,Filling,The appointment was ordinary with no major issues
+SYN-0140,ClovePulse Lakeside (fictional),2025-02-04,3,Whitening,I had a routine checkup and received basic information
+SYN-0141,ClovePulse North Park (fictional),2026-02-03,4,Orthodontics,They were gentle and made me comfortable. The appointment was a little delayed
+SYN-0142,ClovePulse Lakeside (fictional),2026-01-09,4,Cleaning,Insurance coverage was explained clearly
+SYN-0143,ClovePulse Westside (fictional),2026-03-01,5,Root canal,Insurance coverage was explained clearly
+SYN-0144,ClovePulse Midtown (fictional),2026-05-28,2,Cleaning,The room did not look clean and I felt uncomfortable
+SYN-0145,ClovePulse Westside (fictional),2026-05-21,2,Whitening,Scheduling was confusing and I had to reschedule
+SYN-0146,ClovePulse Midtown (fictional),2025-03-28,3,Filling,The visit was fine and everything was as expected
+SYN-0147,ClovePulse Midtown (fictional),2026-06-03,5,Consultation,The staff were friendly and welcoming
+SYN-0148,ClovePulse North Park (fictional),2025-10-25,4,Root canal,They were gentle and made me comfortable. The appointment was helpful
+SYN-0149,ClovePulse North Park (fictional),2025-02-13,5,Cleaning,"A great visit, helpful team and excellent communication"
+SYN-0150,ClovePulse Lakeside (fictional),2026-03-29,5,Cleaning,The dentist explained everything clearly
+SYN-0151,ClovePulse Lakeside (fictional),2025-09-01,2,Consultation,The room did not look clean and I felt uncomfortable
+SYN-0152,ClovePulse Westside (fictional),2025-02-04,4,Filling,The clinic was clean and tidy
+SYN-0153,ClovePulse Midtown (fictional),2025-04-17,5,Whitening,The staff were friendly and welcoming
+SYN-0154,ClovePulse Midtown (fictional),2025-12-01,5,Cleaning,The staff were friendly and welcoming
+SYN-0155,ClovePulse Westside (fictional),2026-02-23,2,Whitening,The dentist did not explain the process and it was painful. The appointment was a little delayed
+SYN-0156,ClovePulse North Park (fictional),2025-05-22,3,Whitening,The visit was fine and everything was as expected
+SYN-0157,ClovePulse Midtown (fictional),2026-06-23,2,Cleaning,Scheduling was confusing and I had to reschedule
+SYN-0158,ClovePulse Midtown (fictional),2026-04-23,1,Orthodontics,The staff seemed rude and communication was poor
+SYN-0159,ClovePulse Midtown (fictional),2025-02-20,3,Whitening,The visit was fine and everything was as expected
+SYN-0160,ClovePulse Lakeside (fictional),2025-08-22,1,Filling,The dentist did not explain the process and it was painful
+SYN-0161,ClovePulse Westside (fictional),2026-01-04,5,Cleaning,The staff were friendly and welcoming
+SYN-0162,ClovePulse North Park (fictional),2026-04-30,5,Filling,The clinic was clean and tidy. The appointment was helpful
+SYN-0163,ClovePulse North Park (fictional),2025-09-09,5,Consultation,Insurance coverage was explained clearly
+SYN-0164,ClovePulse North Park (fictional),2025-11-27,5,Filling,Scheduling was easy and the appointment started on time
+SYN-0165,ClovePulse Lakeside (fictional),2026-07-14,5,Consultation,Scheduling was easy and the appointment started on time
+SYN-0166,ClovePulse Westside (fictional),2026-06-06,4,Whitening,They were gentle and made me comfortable
+SYN-0167,ClovePulse North Park (fictional),2026-08-19,5,Cleaning,"A great visit, helpful team and excellent communication"
+SYN-0168,ClovePulse Lakeside (fictional),2025-11-03,5,Consultation,The staff were friendly and welcoming
+SYN-0169,ClovePulse Midtown (fictional),2025-07-04,4,Orthodontics,The dentist explained everything clearly. The appointment was clearly explained
+SYN-0170,ClovePulse Midtown (fictional),2026-01-30,5,Root canal,The dentist explained everything clearly
+SYN-0171,ClovePulse Midtown (fictional),2026-05-05,4,Filling,"A great visit, helpful team and excellent communication"
+SYN-0172,ClovePulse Westside (fictional),2026-02-14,3,Cleaning,The visit was fine and everything was as expected
+SYN-0173,ClovePulse Lakeside (fictional),2025-02-09,5,Root canal,The clinic was clean and tidy
+SYN-0174,ClovePulse North Park (fictional),2026-04-05,2,Cleaning,Scheduling was confusing and I had to reschedule
+SYN-0175,ClovePulse Lakeside (fictional),2025-02-19,3,Root canal,The appointment was ordinary with no major issues
+SYN-0176,ClovePulse Westside (fictional),2025-06-19,3,Cleaning,The appointment was ordinary with no major issues. The appointment was a little delayed
+SYN-0177,ClovePulse Midtown (fictional),2025-11-19,5,Orthodontics,Scheduling was easy and the appointment started on time
+SYN-0178,ClovePulse Midtown (fictional),2026-01-10,5,Root canal,Scheduling was easy and the appointment started on time
+SYN-0179,ClovePulse Midtown (fictional),2025-08-03,5,Consultation,The staff were friendly and welcoming
+SYN-0180,ClovePulse North Park (fictional),2026-02-16,4,Filling,The dentist explained everything clearly
+SYN-0181,ClovePulse Midtown (fictional),2026-07-05,3,Consultation,The visit was fine and everything was as expected
+SYN-0182,ClovePulse Midtown (fictional),2026-01-18,4,Whitening,Scheduling was easy and the appointment started on time
+SYN-0183,ClovePulse North Park (fictional),2025-01-02,3,Consultation,"The service was acceptable, though the visit felt standard. The appointment was clearly explained"
+SYN-0184,ClovePulse North Park (fictional),2025-10-17,5,Whitening,Insurance coverage was explained clearly
+SYN-0185,ClovePulse Westside (fictional),2025-05-16,2,Whitening,Insurance billing was unclear and the claim took time
+SYN-0186,ClovePulse Westside (fictional),2026-02-13,4,Cleaning,"A great visit, helpful team and excellent communication"
+SYN-0187,ClovePulse Westside (fictional),2026-04-15,4,Whitening,Insurance coverage was explained clearly
+SYN-0188,ClovePulse Westside (fictional),2026-05-09,4,Cleaning,The staff were friendly and welcoming
+SYN-0189,ClovePulse North Park (fictional),2025-05-14,4,Consultation,The clinic was clean and tidy
+SYN-0190,ClovePulse Lakeside (fictional),2025-08-01,4,Cleaning,Insurance coverage was explained clearly. The appointment was clearly explained
+SYN-0191,ClovePulse Westside (fictional),2026-06-05,4,Filling,Scheduling was easy and the appointment started on time
+SYN-0192,ClovePulse Lakeside (fictional),2026-02-13,3,Cleaning,"The service was acceptable, though the visit felt standard"
+SYN-0193,ClovePulse Lakeside (fictional),2025-07-24,4,Consultation,The dentist explained everything clearly
+SYN-0194,ClovePulse Midtown (fictional),2026-04-18,5,Consultation,The staff were friendly and welcoming
+SYN-0195,ClovePulse Westside (fictional),2026-07-12,3,Filling,I had a routine checkup and received basic information
+SYN-0196,ClovePulse Midtown (fictional),2026-02-16,4,Whitening,The clinic was clean and tidy
+SYN-0197,ClovePulse North Park (fictional),2025-11-23,5,Filling,They were gentle and made me comfortable. The appointment was helpful
+SYN-0198,ClovePulse Westside (fictional),2025-02-15,4,Consultation,They were gentle and made me comfortable
+SYN-0199,ClovePulse Westside (fictional),2025-11-17,3,Consultation,"The service was acceptable, though the visit felt standard"
+SYN-0200,ClovePulse Midtown (fictional),2025-02-28,5,Cleaning,The clinic was clean and tidy
+SYN-0201,ClovePulse North Park (fictional),2025-11-11,4,Root canal,They were gentle and made me comfortable
+SYN-0202,ClovePulse Westside (fictional),2025-03-29,4,Root canal,"A great visit, helpful team and excellent communication"
+SYN-0203,ClovePulse Westside (fictional),2026-08-07,4,Consultation,Insurance coverage was explained clearly
+SYN-0204,ClovePulse North Park (fictional),2025-06-06,4,Orthodontics,The dentist explained everything clearly. The appointment was a little delayed
+SYN-0205,ClovePulse Westside (fictional),2025-08-25,4,Whitening,Scheduling was easy and the appointment started on time
+SYN-0206,ClovePulse North Park (fictional),2025-05-31,5,Consultation,They were gentle and made me comfortable
+SYN-0207,ClovePulse Lakeside (fictional),2025-01-25,4,Cleaning,The staff were friendly and welcoming
+SYN-0208,ClovePulse Lakeside (fictional),2025-09-10,4,Consultation,The clinic was clean and tidy
+SYN-0209,ClovePulse Lakeside (fictional),2025-04-18,4,Orthodontics,"A great visit, helpful team and excellent communication"
+SYN-0210,ClovePulse Westside (fictional),2025-11-18,1,Orthodontics,The dentist did not explain the process and it was painful
+SYN-0211,ClovePulse North Park (fictional),2025-01-10,4,Filling,The staff were friendly and welcoming. The appointment was clean
+SYN-0212,ClovePulse Westside (fictional),2026-02-05,5,Cleaning,The dentist explained everything clearly
+SYN-0213,ClovePulse Westside (fictional),2026-02-02,4,Orthodontics,The dentist explained everything clearly
+SYN-0214,ClovePulse North Park (fictional),2026-07-21,4,Consultation,Scheduling was easy and the appointment started on time
+SYN-0215,ClovePulse North Park (fictional),2025-06-15,5,Cleaning,They were gentle and made me comfortable
+SYN-0216,ClovePulse Lakeside (fictional),2025-01-28,5,Root canal,Scheduling was easy and the appointment started on time
+SYN-0217,ClovePulse Westside (fictional),2025-07-28,2,Cleaning,The dentist did not explain the process and it was painful
+SYN-0218,ClovePulse North Park (fictional),2026-08-22,5,Whitening,The clinic was clean and tidy. The appointment was helpful
+SYN-0219,ClovePulse Lakeside (fictional),2026-04-11,4,Cleaning,The staff were friendly and welcoming
+SYN-0220,ClovePulse Westside (fictional),2026-06-07,5,Orthodontics,The staff were friendly and welcoming
+SYN-0221,ClovePulse North Park (fictional),2025-02-17,5,Cleaning,Scheduling was easy and the appointment started on time
+SYN-0222,ClovePulse Lakeside (fictional),2025-03-19,4,Consultation,Scheduling was easy and the appointment started on time
+SYN-0223,ClovePulse Midtown (fictional),2025-07-30,4,Whitening,Insurance coverage was explained clearly
+SYN-0224,ClovePulse North Park (fictional),2026-08-03,4,Cleaning,They were gentle and made me comfortable
+SYN-0225,ClovePulse Midtown (fictional),2025-05-15,4,Orthodontics,The dentist explained everything clearly. The appointment was helpful
+SYN-0226,ClovePulse Lakeside (fictional),2025-02-19,4,Root canal,The staff were friendly and welcoming
+SYN-0227,ClovePulse Midtown (fictional),2025-06-16,5,Consultation,The staff were friendly and welcoming
+SYN-0228,ClovePulse Midtown (fictional),2025-09-23,4,Whitening,The staff were friendly and welcoming
+SYN-0229,ClovePulse Midtown (fictional),2025-07-18,2,Filling,Insurance billing was unclear and the claim took time
+SYN-0230,ClovePulse Lakeside (fictional),2025-05-02,5,Filling,Scheduling was easy and the appointment started on time
+SYN-0231,ClovePulse Midtown (fictional),2026-05-17,5,Filling,They were gentle and made me comfortable
+SYN-0232,ClovePulse Westside (fictional),2025-01-21,5,Whitening,The staff were friendly and welcoming. The appointment was helpful
+SYN-0233,ClovePulse North Park (fictional),2026-08-08,3,Root canal,The visit was fine and everything was as expected
+SYN-0234,ClovePulse North Park (fictional),2025-06-09,3,Root canal,The appointment was ordinary with no major issues
+SYN-0235,ClovePulse Lakeside (fictional),2026-07-28,4,Consultation,The dentist explained everything clearly
+SYN-0236,ClovePulse Midtown (fictional),2026-05-11,3,Orthodontics,I had a routine checkup and received basic information
+SYN-0237,ClovePulse Westside (fictional),2025-04-05,4,Root canal,The clinic was clean and tidy
+SYN-0238,ClovePulse Westside (fictional),2026-02-09,3,Orthodontics,"The service was acceptable, though the visit felt standard"
+SYN-0239,ClovePulse Midtown (fictional),2026-02-05,3,Whitening,"The service was acceptable, though the visit felt standard. The appointment was clean"
+SYN-0240,ClovePulse Westside (fictional),2025-11-08,2,Filling,The staff seemed rude and communication was poor
+SYN-0241,ClovePulse Lakeside (fictional),2026-07-21,4,Orthodontics,The staff were friendly and welcoming
+SYN-0242,ClovePulse Lakeside (fictional),2025-07-17,5,Orthodontics,"A great visit, helpful team and excellent communication"
+SYN-0243,ClovePulse Lakeside (fictional),2025-11-21,5,Cleaning,They were gentle and made me comfortable
+SYN-0244,ClovePulse Westside (fictional),2026-03-18,3,Consultation,I had a routine checkup and received basic information
+SYN-0245,ClovePulse Midtown (fictional),2026-02-02,5,Orthodontics,The dentist explained everything clearly
+SYN-0246,ClovePulse North Park (fictional),2025-04-19,5,Orthodontics,The staff were friendly and welcoming. The appointment was helpful
+SYN-0247,ClovePulse Lakeside (fictional),2025-02-24,4,Whitening,The clinic was clean and tidy
+SYN-0248,ClovePulse Midtown (fictional),2026-03-14,1,Filling,The room did not look clean and I felt uncomfortable
+SYN-0249,ClovePulse Westside (fictional),2025-09-22,4,Root canal,The clinic was clean and tidy
+SYN-0250,ClovePulse Midtown (fictional),2026-05-05,3,Consultation,"The service was acceptable, though the visit felt standard"
+SYN-0251,ClovePulse North Park (fictional),2026-03-27,3,Whitening,The visit was fine and everything was as expected
+SYN-0252,ClovePulse Westside (fictional),2026-06-26,4,Cleaning,Scheduling was easy and the appointment started on time
+SYN-0253,ClovePulse North Park (fictional),2026-08-07,4,Orthodontics,Insurance coverage was explained clearly. The appointment was clean
+SYN-0254,ClovePulse Westside (fictional),2026-07-25,4,Root canal,Insurance coverage was explained clearly
+SYN-0255,ClovePulse North Park (fictional),2025-04-18,2,Cleaning,Insurance billing was unclear and the claim took time
+SYN-0256,ClovePulse Lakeside (fictional),2025-02-02,5,Root canal,Scheduling was easy and the appointment started on time
+SYN-0257,ClovePulse Lakeside (fictional),2026-02-02,3,Orthodontics,The appointment was ordinary with no major issues
+SYN-0258,ClovePulse North Park (fictional),2025-03-13,5,Whitening,Insurance coverage was explained clearly
+SYN-0259,ClovePulse North Park (fictional),2026-07-31,4,Root canal,They were gentle and made me comfortable
+SYN-0260,ClovePulse North Park (fictional),2026-03-14,3,Cleaning,The appointment was ordinary with no major issues. The appointment was clean
+SYN-0261,ClovePulse North Park (fictional),2026-03-12,3,Cleaning,I had a routine checkup and received basic information
+SYN-0262,ClovePulse Westside (fictional),2025-05-11,5,Whitening,The clinic was clean and tidy
+SYN-0263,ClovePulse Lakeside (fictional),2026-02-26,5,Orthodontics,"A great visit, helpful team and excellent communication"
+SYN-0264,ClovePulse Lakeside (fictional),2025-04-22,2,Whitening,The staff seemed rude and communication was poor
+SYN-0265,ClovePulse Lakeside (fictional),2025-04-14,3,Orthodontics,I had a routine checkup and received basic information
+SYN-0266,ClovePulse North Park (fictional),2026-04-04,1,Filling,Insurance billing was unclear and the claim took time
+SYN-0267,ClovePulse Lakeside (fictional),2025-05-11,5,Orthodontics,The clinic was clean and tidy. The appointment was helpful
+SYN-0268,ClovePulse Lakeside (fictional),2026-07-17,3,Orthodontics,The visit was fine and everything was as expected
+SYN-0269,ClovePulse Lakeside (fictional),2025-05-03,4,Root canal,The dentist explained everything clearly
+SYN-0270,ClovePulse Midtown (fictional),2025-11-19,4,Root canal,"A great visit, helpful team and excellent communication"
+SYN-0271,ClovePulse North Park (fictional),2025-04-17,4,Cleaning,"A great visit, helpful team and excellent communication"
+SYN-0272,ClovePulse Midtown (fictional),2025-12-13,4,Orthodontics,The staff were friendly and welcoming
+SYN-0273,ClovePulse Westside (fictional),2026-08-19,2,Consultation,The staff seemed rude and communication was poor
+SYN-0274,ClovePulse Westside (fictional),2025-09-29,3,Root canal,I had a routine checkup and received basic information. The appointment was clearly explained
+SYN-0275,ClovePulse Westside (fictional),2025-05-22,4,Cleaning,"A great visit, helpful team and excellent communication"
+SYN-0276,ClovePulse Westside (fictional),2026-01-31,2,Consultation,The room did not look clean and I felt uncomfortable
+SYN-0277,ClovePulse North Park (fictional),2025-01-26,5,Cleaning,They were gentle and made me comfortable
+SYN-0278,ClovePulse North Park (fictional),2025-12-02,3,Orthodontics,The visit was fine and everything was as expected
+SYN-0279,ClovePulse Westside (fictional),2026-06-03,5,Orthodontics,The clinic was clean and tidy
+SYN-0280,ClovePulse Midtown (fictional),2025-06-09,3,Filling,I had a routine checkup and received basic information
+SYN-0281,ClovePulse Westside (fictional),2025-12-21,1,Filling,I waited a long time before being seen. The appointment was clearly explained
+SYN-0282,ClovePulse Lakeside (fictional),2025-11-27,3,Consultation,"The service was acceptable, though the visit felt standard"
+SYN-0283,ClovePulse North Park (fictional),2026-07-07,4,Whitening,Scheduling was easy and the appointment started on time
+SYN-0284,ClovePulse North Park (fictional),2025-12-23,4,Filling,The dentist explained everything clearly
+SYN-0285,ClovePulse Midtown (fictional),2025-11-22,4,Orthodontics,Insurance coverage was explained clearly
+SYN-0286,ClovePulse Lakeside (fictional),2025-01-27,4,Whitening,Scheduling was easy and the appointment started on time
+SYN-0287,ClovePulse Lakeside (fictional),2025-12-14,4,Consultation,Scheduling was easy and the appointment started on time
+SYN-0288,ClovePulse Westside (fictional),2025-11-25,5,Root canal,They were gentle and made me comfortable. The appointment was a little delayed
+SYN-0289,ClovePulse Westside (fictional),2025-05-30,1,Cleaning,The staff seemed rude and communication was poor
+SYN-0290,ClovePulse Lakeside (fictional),2025-01-15,1,Consultation,Scheduling was confusing and I had to reschedule
+SYN-0291,ClovePulse Midtown (fictional),2025-05-11,3,Filling,I had a routine checkup and received basic information
+SYN-0292,ClovePulse Westside (fictional),2025-02-25,4,Filling,The dentist explained everything clearly
+SYN-0293,ClovePulse Lakeside (fictional),2025-08-18,4,Orthodontics,They were gentle and made me comfortable
+SYN-0294,ClovePulse Westside (fictional),2025-08-30,4,Filling,They were gentle and made me comfortable
+SYN-0295,ClovePulse Lakeside (fictional),2026-06-17,5,Consultation,Scheduling was easy and the appointment started on time. The appointment was helpful
+SYN-0296,ClovePulse North Park (fictional),2025-11-20,2,Consultation,I waited a long time before being seen
+SYN-0297,ClovePulse Westside (fictional),2025-04-03,4,Orthodontics,"A great visit, helpful team and excellent communication"
+SYN-0298,ClovePulse Midtown (fictional),2026-01-07,5,Whitening,They were gentle and made me comfortable
+SYN-0299,ClovePulse North Park (fictional),2025-12-24,5,Cleaning,The clinic was clean and tidy
+SYN-0300,ClovePulse Westside (fictional),2026-05-09,4,Root canal,They were gentle and made me comfortable
