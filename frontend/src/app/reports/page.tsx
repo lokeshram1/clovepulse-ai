@@ -35,12 +35,17 @@ export default function ReportsPage() {
   const [mode, setMode] = useState<"local" | "llm">("local");
   const [report, setReport] = useState<MonthlyReport | null>(null);
   const [loadingOptions, setLoadingOptions] = useState(true);
+  const [optionsError, setOptionsError] = useState("");
+  const [optionsAttempt, setOptionsAttempt] = useState(0);
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
   useEffect(() => {
     let live = true;
+    setLoadingOptions(true);
+    setOptionsError("");
+    setError("");
     void Promise.all([getReportMonths(), getLocations(), getServices()])
       .then(([monthResult, locationResult, serviceResult]) => {
         if (!live) return;
@@ -50,12 +55,13 @@ export default function ReportsPage() {
         setMonth(monthResult.items[0] ?? "");
       })
       .catch((reason: unknown) => {
-        if (live)
-          setError(
+        if (live) {
+          const message =
             reason instanceof Error
               ? reason.message
-              : "Report options could not be loaded.",
-          );
+              : "Report options could not be loaded.";
+          setOptionsError(message);
+        }
       })
       .finally(() => {
         if (live) setLoadingOptions(false);
@@ -63,7 +69,7 @@ export default function ReportsPage() {
     return () => {
       live = false;
     };
-  }, []);
+  }, [optionsAttempt]);
 
   const filterQuery = useMemo(() => {
     const query = new URLSearchParams();
@@ -144,7 +150,21 @@ export default function ReportsPage() {
 
       <form onSubmit={(event) => void generate(event)} className="card mb-6">
         <h2 className="font-semibold mb-4">Report controls</h2>
-        {loadingOptions ? (
+        {optionsError ? (
+          <div
+            role="alert"
+            className="rounded-lg bg-red-50 p-3 text-sm text-red-800"
+          >
+            <p>{optionsError}</p>
+            <button
+              type="button"
+              className="button-secondary mt-3"
+              onClick={() => setOptionsAttempt((attempt) => attempt + 1)}
+            >
+              Retry loading report options
+            </button>
+          </div>
+        ) : loadingOptions ? (
           <p role="status" className="muted text-sm">
             Loading available months and filters…
           </p>

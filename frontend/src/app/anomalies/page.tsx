@@ -192,7 +192,10 @@ export default function AnomaliesPage() {
       </header>
       {error && (
         <div role="alert" className="card mb-5 text-red-800">
-          {error}
+          <p>{error}</p>
+          <button className="button-secondary mt-3" onClick={() => void load()}>
+            Retry
+          </button>
         </div>
       )}
       {success && (
@@ -201,7 +204,11 @@ export default function AnomaliesPage() {
         </div>
       )}
       {loading && !summary ? (
-        <div className="card animate-pulse h-28">
+        <div
+          role="status"
+          aria-label="Loading anomaly data"
+          className="card animate-pulse h-28"
+        >
           Loading monthly metrics and alerts…
         </div>
       ) : (

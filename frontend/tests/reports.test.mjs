@@ -10,14 +10,14 @@ const api = await readFile(
   new URL("../src/lib/api.ts", import.meta.url),
   "utf8",
 );
-const layout = await readFile(
-  new URL("../src/app/layout.tsx", import.meta.url),
+const navigation = await readFile(
+  new URL("../src/components/site-nav.tsx", import.meta.url),
   "utf8",
 );
 
 test("monthly reporting page is navigable and contains generate, loading, empty, and error states", () => {
-  assert.match(layout, /Monthly Reports/);
-  assert.match(layout, /\/reports/);
+  assert.match(navigation, /Monthly Reports/);
+  assert.match(navigation, /\/reports/);
   assert.match(page, /Reporting month/);
   assert.match(page, /Generate report/);
   assert.match(page, /Generating report/);

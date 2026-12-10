@@ -32,6 +32,7 @@ export default function Model() {
   const [busy, setBusy] = useState(false);
 
   async function load() {
+    setLoading(true);
     setError("");
     try {
       const [newMetrics, newInfo] = await Promise.all([
@@ -101,7 +102,10 @@ export default function Model() {
       </header>
       {error && (
         <div role="alert" className="card mb-5 text-red-700">
-          {error}
+          <p>{error}</p>
+          <button className="button-secondary mt-3" onClick={() => void load()}>
+            Retry loading metrics
+          </button>
         </div>
       )}
       {success && (
@@ -110,7 +114,11 @@ export default function Model() {
         </div>
       )}
       {loading ? (
-        <div className="card animate-pulse h-28">
+        <div
+          role="status"
+          aria-label="Loading model insights"
+          className="card animate-pulse h-28"
+        >
           Loading model metadata and metrics…
         </div>
       ) : metrics?.available === false || metrics?.accuracy === undefined ? (

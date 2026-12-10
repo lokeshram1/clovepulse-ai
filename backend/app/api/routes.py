@@ -9,7 +9,7 @@ from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Literal
 
-from fastapi import APIRouter, File, Header, HTTPException, UploadFile
+from fastapi import APIRouter, File, Header, HTTPException, Query, UploadFile
 from fastapi.responses import FileResponse
 
 from app.core.config import get_settings
@@ -18,38 +18,52 @@ from app.models.schemas import (
     AnomalyAlert,
     AnomalyEvaluationMetrics,
     AnomalyList,
+    AnomalyLocationData,
     AnomalyStatusUpdate,
     AnomalySummary,
     AnomalyTrends,
+    AssistantHealth,
     AssistantQuery,
     AssistantResponse,
     AssistantRetrievalResponse,
+    AssistantSourceDetail,
     ClassificationMetrics,
+    DashboardResponse,
+    DataQualityList,
     EvaluationHistory,
     EvaluationRequest,
     EvaluationSummary,
+    ItemsResponse,
     LatencyMetrics,
     ManagementReport,
+    ModelMetricsResponse,
+    OptionalModelInfo,
     Prediction,
     PredictionList,
     PredictionUpdate,
     PredictRequest,
     RagEvaluationResponse,
+    RagMetricsResponse,
+    ReportEvidenceList,
     ReportMetrics,
     ReportRequest,
     ReportSummary,
     RetrievalMetrics,
+    ReviewList,
     SafetyMetrics,
+    ServiceHealth,
+    UploadResult,
 )
 from app.services.anomaly import ASPECTS, filter_alerts, refresh_anomaly_data
 from app.services.ingestion import read_upload
-from app.services.nlp import detect_aspects, predict, train_model
+from app.services.nlp import predict, train_model
 from app.services.rag import answer as answer_assistant
 from app.services.rag import retrieve as retrieve_assistant
 from app.services.rag import source_by_id
 from app.services.reports import (
     available_months,
     generate_report,
+    latest_report_status,
     load_report,
     report_files,
     store_report,
@@ -209,7 +223,9 @@ def get_monthly_report_summary(
     return ReportSummary.model_validate(report.model_dump())
 
 
-@router.get("/reports/monthly/{report_month}/evidence")
+@router.get(
+    "/reports/monthly/{report_month}/evidence", response_model=ReportEvidenceList
+)
 def get_monthly_report_evidence(
     report_month: str, location: str | None = None, service_type: str | None = None
 ) -> dict:
@@ -254,13 +270,13 @@ def download_monthly_report_html(
     )
 
 
-@router.get("/reports/months")
+@router.get("/reports/months", response_model=ItemsResponse)
 def get_report_months() -> dict:
     """List reportable months available in stored reviews."""
     return {"items": available_months()}
 
 
-@router.get("/reports/health")
+@router.get("/reports/health", response_model=ServiceHealth)
 def reports_health() -> dict:
     """Report monthly-report subsystem readiness without exposing settings."""
     return {
@@ -293,7 +309,7 @@ def assistant_retrieve(request: AssistantQuery) -> dict:
     }
 
 
-@router.get("/assistant/sources/{source_id}")
+@router.get("/assistant/sources/{source_id}", response_model=AssistantSourceDetail)
 def assistant_source(source_id: str) -> dict:
     """Resolve a source ID used in an assistant answer citation."""
     result = source_by_id(source_id)
@@ -302,7 +318,7 @@ def assistant_source(source_id: str) -> dict:
     return result
 
 
-@router.get("/assistant/health")
+@router.get("/assistant/health", response_model=AssistantHealth)
 def assistant_health() -> dict:
     """Report local assistant availability without exposing provider settings."""
     settings = get_settings()
@@ -320,7 +336,7 @@ def assistant_health() -> dict:
     }
 
 
-@router.get("/assistant/metrics")
+@router.get("/assistant/metrics", response_model=RagMetricsResponse)
 def assistant_metrics() -> dict:
     """Expose the most recent local synthetic retrieval evaluation report."""
     path = Path(__file__).resolve().parents[2] / "artifacts" / "rag_metrics.json"
@@ -338,15 +354,19 @@ def assistant_metrics() -> dict:
         ) from exc
 
 
-@router.get("/reviews")
+@router.get("/reviews", response_model=ReviewList)
 def get_reviews(
     location: str | None = None,
     service: str | None = None,
-    sentiment: str | None = None,
-    start_date: str | None = None,
-    end_date: str | None = None,
-    limit: int = 500,
+    sentiment: Literal["Positive", "Neutral", "Negative"] | None = None,
+    start_date: date | None = None,
+    end_date: date | None = None,
+    limit: int = Query(default=500, ge=1, le=2000),
 ) -> dict:
+    if start_date and end_date and start_date > end_date:
+        raise HTTPException(
+            422, detail={"message": "start_date must be on or before end_date"}
+        )
     clauses, params = [], []
     for column, value in [
         ("location", location),
@@ -355,13 +375,13 @@ def get_reviews(
     ]:
         if value:
             clauses.append(f"{column} = ?")
-            params.append(value)
+            params.append(value.isoformat() if isinstance(value, date) else value)
     if start_date:
         clauses.append("review_date >= ?")
-        params.append(start_date)
+        params.append(start_date.isoformat())
     if end_date:
         clauses.append("review_date <= ?")
-        params.append(end_date)
+        params.append(end_date.isoformat())
     where = " WHERE " + " AND ".join(clauses) if clauses else ""
     data = rows(
         "SELECT * FROM reviews" + where + " ORDER BY review_date DESC LIMIT ?",
@@ -372,7 +392,7 @@ def get_reviews(
     return {"items": data, "total": len(data)}
 
 
-@router.post("/reviews/upload")
+@router.post("/reviews/upload", response_model=UploadResult)
 async def upload_reviews(file: UploadFile = File(...)) -> dict:  # noqa: B008
     records, report = await read_upload(file)
     with connect() as db:
@@ -417,15 +437,20 @@ async def upload_reviews(file: UploadFile = File(...)) -> dict:  # noqa: B008
     return {"message": "Upload processed", **report, "valid_rows": inserted}
 
 
-@router.get("/reviews/data-quality")
+@router.get("/reviews/data-quality", response_model=DataQualityList)
 def quality() -> dict:
-    data = rows("SELECT * FROM data_quality_reports ORDER BY id DESC LIMIT 20")
+    data = rows(
+        """SELECT q.id,q.ingestion_run_id,q.report_json,i.created_at,i.filename,
+        i.accepted_count,i.rejected_count,i.duplicate_count,i.pii_redaction_count
+        FROM data_quality_reports q JOIN ingestion_runs i ON i.id=q.ingestion_run_id
+        ORDER BY q.id DESC LIMIT 20"""
+    )
     for item in data:
         item["report"] = json.loads(item.pop("report_json"))
     return {"items": data}
 
 
-@router.get("/locations")
+@router.get("/locations", response_model=ItemsResponse)
 def locations() -> dict:
     return {
         "items": [
@@ -435,7 +460,7 @@ def locations() -> dict:
     }
 
 
-@router.get("/services")
+@router.get("/services", response_model=ItemsResponse)
 def services() -> dict:
     return {
         "items": [
@@ -447,7 +472,7 @@ def services() -> dict:
     }
 
 
-@router.post("/nlp/train")
+@router.post("/nlp/train", response_model=ModelMetricsResponse)
 def train() -> dict:
     records = rows("SELECT review_text,rating FROM reviews")
     if not records:
@@ -458,7 +483,7 @@ def train() -> dict:
         raise HTTPException(422, detail={"message": str(exc)}) from exc
 
 
-@router.post("/nlp/predict")
+@router.post("/nlp/predict", response_model=Prediction)
 def predict_review(request: PredictRequest) -> dict:
     return predict(request.text, request.rating)
 
@@ -495,8 +520,8 @@ def _prediction_filters(
     confidence_min: float | None,
     confidence_max: float | None,
     prediction_status: str | None,
-    start_date: str | None,
-    end_date: str | None,
+    start_date: date | None,
+    end_date: date | None,
 ) -> tuple[str, list]:
     """Build whitelisted SQL filters shared by predictions and review queue."""
     filters, params = [], []
@@ -516,10 +541,10 @@ def _prediction_filters(
         params.append(confidence_max)
     if start_date:
         filters.append("r.review_date>=?")
-        params.append(start_date)
+        params.append(start_date.isoformat())
     if end_date:
         filters.append("r.review_date<=?")
-        params.append(end_date)
+        params.append(end_date.isoformat())
     return (" WHERE " + " AND ".join(filters) if filters else "", params)
 
 
@@ -566,15 +591,16 @@ def _list_predictions(
 @router.get("/nlp/predictions", response_model=PredictionList)
 def get_predictions(
     location: str | None = None,
-    sentiment: str | None = None,
-    confidence_min: float | None = None,
-    confidence_max: float | None = None,
-    prediction_status: str | None = None,
-    start_date: str | None = None,
-    end_date: str | None = None,
-    limit: int = 500,
+    sentiment: Literal["Positive", "Neutral", "Negative"] | None = None,
+    confidence_min: float | None = Query(default=None, ge=0.0, le=1.0),
+    confidence_max: float | None = Query(default=None, ge=0.0, le=1.0),
+    prediction_status: Literal["accepted", "needs_review", "reviewed"] | None = None,
+    start_date: date | None = None,
+    end_date: date | None = None,
+    limit: int = Query(default=500, ge=1, le=2000),
 ) -> dict:
     """List model predictions with review metadata and optional filters."""
+    _validate_prediction_filters(confidence_min, confidence_max, start_date, end_date)
     return _list_predictions(
         location,
         sentiment,
@@ -590,13 +616,13 @@ def get_predictions(
 @router.get("/nlp/review-queue", response_model=PredictionList)
 def get_review_queue(
     location: str | None = None,
-    sentiment: str | None = None,
-    confidence_min: float | None = None,
-    confidence_max: float | None = None,
-    prediction_status: str = "needs_review",
-    start_date: str | None = None,
-    end_date: str | None = None,
-    limit: int = 500,
+    sentiment: Literal["Positive", "Neutral", "Negative"] | None = None,
+    confidence_min: float | None = Query(default=None, ge=0.0, le=1.0),
+    confidence_max: float | None = Query(default=None, ge=0.0, le=1.0),
+    prediction_status: Literal["accepted", "needs_review", "reviewed"] = "needs_review",
+    start_date: date | None = None,
+    end_date: date | None = None,
+    limit: int = Query(default=500, ge=1, le=2000),
 ) -> dict:
     """Return unresolved low-confidence predictions, with optional filters."""
     if prediction_status == "reviewed":
@@ -604,6 +630,7 @@ def get_review_queue(
             422,
             detail={"message": "The review queue only includes unresolved predictions"},
         )
+    _validate_prediction_filters(confidence_min, confidence_max, start_date, end_date)
     return _list_predictions(
         location,
         sentiment,
@@ -614,6 +641,26 @@ def get_review_queue(
         end_date,
         limit,
     )
+
+
+def _validate_prediction_filters(
+    confidence_min: float | None,
+    confidence_max: float | None,
+    start_date: date | None,
+    end_date: date | None,
+) -> None:
+    if (
+        confidence_min is not None
+        and confidence_max is not None
+        and confidence_min > confidence_max
+    ):
+        raise HTTPException(
+            422, detail={"message": "confidence_min must not exceed confidence_max"}
+        )
+    if start_date and end_date and start_date > end_date:
+        raise HTTPException(
+            422, detail={"message": "start_date must be on or before end_date"}
+        )
 
 
 @router.patch("/nlp/predictions/{prediction_id}", response_model=Prediction)
@@ -670,7 +717,7 @@ def update_prediction(
     }
 
 
-@router.get("/nlp/model-info")
+@router.get("/nlp/model-info", response_model=OptionalModelInfo)
 def model_info() -> dict:
     """Report active model metadata and held-out model comparison."""
     active = rows(
@@ -693,13 +740,13 @@ def model_info() -> dict:
     }
 
 
-@router.post("/nlp/retrain")
+@router.post("/nlp/retrain", response_model=ModelMetricsResponse)
 def retrain() -> dict:
     """Retrain the TF-IDF classifier and persist version and comparison metadata."""
     return train()
 
 
-@router.get("/nlp/metrics")
+@router.get("/nlp/metrics", response_model=ModelMetricsResponse)
 def metrics() -> dict:
     from app.core.config import get_settings
 
@@ -714,7 +761,7 @@ def metrics() -> dict:
     )
 
 
-@router.get("/nlp/review/{review_id}")
+@router.get("/nlp/review/{review_id}", response_model=Prediction)
 def review_prediction(review_id: str) -> dict:
     review = rows("SELECT * FROM reviews WHERE review_id=?", (review_id,))
     if not review:
@@ -736,16 +783,41 @@ def review_prediction(review_id: str) -> dict:
     return {"review_id": review_id, "prediction_id": prediction_id, **result}
 
 
-@router.get("/dashboard")
+@router.get("/dashboard", response_model=DashboardResponse)
 def dashboard() -> dict:
     reviews = rows("SELECT * FROM reviews ORDER BY review_date DESC")
+    anomaly_count = rows(
+        "SELECT COUNT(*) AS count FROM anomaly_alerts WHERE status='Open'"
+    )[0]["count"]
+    activity = rows(
+        """SELECT id,created_at,accepted_count,rejected_count,duplicate_count,pii_redaction_count
+        FROM ingestion_runs ORDER BY created_at DESC,id DESC LIMIT 5"""
+    )
+    report_status = latest_report_status()
+    from app.services.evaluation import read_artifact
+
+    evaluation = read_artifact("summary.json")
+    evaluation_status = (
+        {
+            key: evaluation[key]
+            for key in ("evaluation_status", "timestamp", "evaluation_run_id")
+        }
+        if evaluation
+        else None
+    )
     if not reviews:
         return {
             "total_reviews": 0,
-            "average_rating": 0,
+            "average_rating": None,
+            "positive_percent": None,
+            "negative_percent": None,
             "sentiment_distribution": {},
             "aspect_frequency": {},
             "top_complaint_category": None,
+            "open_anomalies": anomaly_count,
+            "latest_report": report_status,
+            "latest_evaluation": evaluation_status,
+            "recent_activity": activity,
             "sentiment_by_location": [],
             "sentiment_by_service": [],
             "recent_reviews": [],
@@ -756,12 +828,16 @@ def dashboard() -> dict:
         result = predict(row["review_text"], row["rating"])
         row.update(result)
         latest = rows(
-            "SELECT sentiment,detected_aspects,prediction_status FROM predictions WHERE review_id=? ORDER BY created_at DESC LIMIT 1",
+            """SELECT sentiment,sentiment_confidence,detected_aspects,prediction_status,
+            model_name,model_version FROM predictions WHERE review_id=? ORDER BY created_at DESC LIMIT 1""",
             (row["review_id"],),
         )
         selected_aspects = result["aspects"]
-        if latest and latest[0]["prediction_status"] == "reviewed":
+        if latest:
             row["sentiment"] = latest[0]["sentiment"]
+            row["sentiment_confidence"] = latest[0]["sentiment_confidence"]
+            row["model_name"] = latest[0]["model_name"]
+            row["model_version"] = latest[0]["model_version"]
             selected_aspects = json.loads(latest[0]["detected_aspects"] or "[]")
         row["aspects"] = json.dumps(selected_aspects)
     distribution = Counter(row["sentiment"] for row in reviews)
@@ -778,7 +854,7 @@ def dashboard() -> dict:
         a
         for row in reviews
         if row["sentiment"] == "Negative"
-        for a in detect_aspects(row["review_text"])
+        for a in json.loads(row["aspects"] or "[]")
     )
     return {
         "total_reviews": len(reviews),
@@ -790,6 +866,10 @@ def dashboard() -> dict:
         "top_complaint_category": complaints.most_common(1)[0][0]
         if complaints
         else None,
+        "open_anomalies": anomaly_count,
+        "latest_report": report_status,
+        "latest_evaluation": evaluation_status,
+        "recent_activity": activity,
         "sentiment_by_location": group_by("location"),
         "sentiment_by_service": group_by("service_type"),
         "recent_reviews": [
@@ -804,10 +884,10 @@ def dashboard() -> dict:
                     "review_text",
                     "sentiment",
                     "sentiment_confidence",
-                    "aspects",
                 )
                 if k in r
             }
+            | {"aspects": json.loads(r["aspects"] or "[]")}
             for r in reviews[:8]
         ],
     }
@@ -919,7 +999,7 @@ def anomaly_summary(
     }
 
 
-@router.get("/anomalies/location/{location}")
+@router.get("/anomalies/location/{location}", response_model=AnomalyLocationData)
 def anomalies_by_location(
     location: str,
     service_type: str | None = None,

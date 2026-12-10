@@ -26,13 +26,15 @@ export default function Upload() {
       <p className="text-sm text-leaf font-semibold mb-2">DATA INGESTION</p>
       <h1 className="text-3xl font-bold">Upload reviews</h1>
       <p className="muted mt-2 mb-7">
-        Import synthetic or approved, de-identified review data from a CSV file.
+        Use synthetic review data only. Never upload real patient records,
+        confidential, or identifiable information.
       </p>
       <section className="card max-w-3xl">
         <h2 className="font-semibold text-lg">CSV file</h2>
         <p className="muted text-sm mt-2 mb-5">
           Required columns: review_id, location, review_date, rating,
-          service_type, review_text. Ratings must be 1–5.
+          service_type, review_text. Ratings must be 1–5. CSV files must be 10
+          MB or smaller.
         </p>
         <label className="block border-2 border-dashed border-[#cbd8d0] rounded-xl p-8 text-center cursor-pointer hover:bg-cream">
           <span className="text-3xl text-leaf">↑</span>

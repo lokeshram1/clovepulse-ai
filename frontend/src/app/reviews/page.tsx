@@ -10,8 +10,10 @@ export default function Reviews() {
   const [start, setStart] = useState("");
   const [end, setEnd] = useState("");
   const [busy, setBusy] = useState(true);
+  const [retryCount, setRetryCount] = useState(0);
   useEffect(() => {
     setBusy(true);
+    setError("");
     const q = new URLSearchParams();
     if (sentiment) q.set("sentiment", sentiment);
     if (location) q.set("location", location);
@@ -20,46 +22,18 @@ export default function Reviews() {
     if (end) q.set("end_date", end);
     getReviews(q.toString())
       .then((r) => setData(r.items))
-      .catch((e) => setError(e.message))
+      .catch((e) =>
+        setError(e instanceof Error ? e.message : "Could not load reviews"),
+      )
       .finally(() => setBusy(false));
-  }, [sentiment, location, service, start, end]);
-  const lowConfidence = data.filter(
-    (r) => r.sentiment_confidence !== null && r.sentiment_confidence < 0.55,
-  );
+  }, [sentiment, location, service, start, end, retryCount]);
   return (
     <>
       <h1 className="text-3xl font-bold">Review analysis</h1>
       <p className="muted mt-2 mb-7">
-        Filter and inspect review level experience signals.
+        Filter and inspect synthetic review signals. Predictions below the
+        configured confidence threshold appear in the Human Review Queue.
       </p>
-      <div className="card mb-5">
-        <h2 className="font-semibold">Low confidence review queue</h2>
-        <p className="text-sm muted mt-1 mb-4">
-          Predictions below 55% confidence should be reviewed with care.
-        </p>
-        {busy ? (
-          <p className="muted">Loading review predictions…</p>
-        ) : lowConfidence.length ? (
-          <div className="space-y-3">
-            {lowConfidence.map((r) => (
-              <div className="border-b pb-3" key={r.review_id}>
-                <div className="flex gap-3 text-sm">
-                  <b>{r.review_id}</b>
-                  <span className="text-amber-700">
-                    {r.sentiment} ·{" "}
-                    {Math.round((r.sentiment_confidence ?? 0) * 100)}%
-                  </span>
-                </div>
-                <p className="text-sm mt-1">{r.review_text}</p>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <p className="muted text-sm">
-            No low confidence predictions in this result set.
-          </p>
-        )}
-      </div>
       <div className="card">
         <div className="flex flex-wrap gap-3 items-center mb-5">
           <h2 className="font-semibold mr-auto">Reviews</h2>
@@ -104,11 +78,24 @@ export default function Reviews() {
           />
         </div>
         {error ? (
-          <p role="alert" className="text-red-700">
-            {error}
-          </p>
+          <div role="alert" className="text-red-700">
+            <p>{error}</p>
+            <button
+              className="button-secondary mt-3"
+              onClick={() => setRetryCount((count) => count + 1)}
+            >
+              Retry
+            </button>
+          </div>
         ) : busy ? (
-          <p className="muted">Loading reviews…</p>
+          <div role="status" aria-label="Loading reviews" className="space-y-3">
+            {[0, 1, 2].map((item) => (
+              <div
+                key={item}
+                className="animate-pulse h-12 rounded bg-slate-100"
+              />
+            ))}
+          </div>
         ) : !data.length ? (
           <p className="muted">
             No reviews found. Upload a CSV to populate this table.

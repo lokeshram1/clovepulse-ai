@@ -23,7 +23,7 @@ select {
   box-shadow: 0 3px 12px #18271d08;
 }
 .muted {
-  color: #748078;
+  color: #5e6d64;
 }
 .navlink {
   display: flex;
@@ -36,11 +36,75 @@ select {
   font-size: 14px;
 }
 .navlink:hover,
-.navlink.active {
+.navlink[aria-current="page"] {
   background: #e8f3ed;
   color: #245d48;
   font-weight: 600;
 }
 .table-wrap {
   overflow: auto;
+}
+button,
+a,
+input,
+select,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+button {
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+}
+input,
+select,
+textarea {
+  min-height: 2.75rem;
+  max-width: 100%;
+}
+:focus-visible {
+  outline: 3px solid #26714f;
+  outline-offset: 2px;
+}
+.button-primary,
+.button-secondary {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.625rem;
+  padding: 0.7rem 1rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+.button-primary {
+  border: 1px solid #245d48;
+  background: #245d48;
+  color: white;
+}
+.button-primary:hover:not(:disabled) {
+  background: #194b38;
+}
+.button-secondary {
+  border: 1px solid #bdcbc1;
+  background: white;
+  color: #244a38;
+}
+.button-secondary:hover:not(:disabled) {
+  background: #edf5ef;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

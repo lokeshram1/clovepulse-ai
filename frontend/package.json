@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test:ui-validation": "node --test tests/*.test.mjs"
+    "test:ui-validation": "node --test tests/*.test.mjs",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"tests/**/*.mjs\" \"*.{json,mjs,ts}\""
   },
   "dependencies": {
     "next": "^16.5.1",

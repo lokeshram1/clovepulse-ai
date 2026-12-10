@@ -148,4 +148,31 @@ def test_evaluation_api_returns_clear_missing_artifact_error(tmp_path, monkeypat
     with TestClient(app) as client:
         response = client.get("/api/v1/evaluation/latest")
     assert response.status_code == 404
-    assert "run POST" in response.json()["detail"]["message"]
+    assert "run POST" in response.json()["error"]["message"]
+
+
+def test_dashboard_empty_state_has_typed_operational_status(evaluation_storage):
+    with TestClient(app) as client:
+        response = client.get("/api/v1/dashboard")
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["total_reviews"] == 0
+    assert body["average_rating"] is None
+    assert body["open_anomalies"] == 0
+    assert body["latest_report"] is None
+    assert body["latest_evaluation"] is None
+
+
+def test_review_query_validation_and_normalized_error_shape(evaluation_storage):
+    with TestClient(app) as client:
+        invalid_dates = client.get(
+            "/api/v1/reviews?start_date=2025-02-01&end_date=2025-01-01"
+        )
+        invalid_confidence = client.get(
+            "/api/v1/nlp/predictions?confidence_min=0.9&confidence_max=0.5"
+        )
+        malformed_date = client.get("/api/v1/reviews?start_date=not-a-date")
+    for response in (invalid_dates, invalid_confidence, malformed_date):
+        assert response.status_code == 422
+        assert "error" in response.json()
+        assert "message" in response.json()["error"]

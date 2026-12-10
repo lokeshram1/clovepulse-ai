@@ -10,14 +10,14 @@ const api = await readFile(
   new URL("../src/lib/api.ts", import.meta.url),
   "utf8",
 );
-const layout = await readFile(
-  new URL("../src/app/layout.tsx", import.meta.url),
+const navigation = await readFile(
+  new URL("../src/components/site-nav.tsx", import.meta.url),
   "utf8",
 );
 
 test("assistant navigation, question submission, and loading/error/empty states exist", () => {
-  assert.match(layout, /AI Assistant/);
-  assert.match(layout, /\/assistant/);
+  assert.match(navigation, /AI Assistant/);
+  assert.match(navigation, /\/assistant/);
   assert.match(page, /Ask assistant/);
   assert.match(page, /Searching evidence/);
   assert.match(page, /role="alert"/);

@@ -10,13 +10,13 @@ const api = await readFile(
   new URL("../src/lib/api.ts", import.meta.url),
   "utf8",
 );
-const layout = await readFile(
-  new URL("../src/app/layout.tsx", import.meta.url),
+const navigation = await readFile(
+  new URL("../src/components/site-nav.tsx", import.meta.url),
   "utf8",
 );
 
 test("evaluation status, metric cards, and confusion matrix render", () => {
-  assert.match(layout, /Evaluation/);
+  assert.match(navigation, /Evaluation/);
   assert.match(page, /Overall status/);
   assert.match(page, /Passed with warnings/);
   assert.match(page, /Accuracy/);

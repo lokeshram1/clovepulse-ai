@@ -1,227 +1,228 @@
 # ClovePulse AI
 
-ClovePulse AI is an independent review intelligence prototype inspired by publicly described dental services and locations. It is not officially connected to Clove Dental. Use synthetic reviews only; do not upload patient records or confidential information. The platform supports operational review analysis only and does not provide medical diagnosis or treatment recommendations. Do not deploy this prototype.
+ClovePulse AI is an independent full-stack portfolio prototype for turning review feedback into inspectable operational signals. It is inspired by a general healthcare operations use case, but it is **not officially connected to Clove Dental** and does not use its logo, proprietary assets, or systems. The bundled records and locations are synthetic. Do not upload real patient records, confidential information, or identifiable data. This system does not provide medical diagnosis or treatment advice and is not deployed.
 
-## What is included
+## Business problem and objective
 
-- Responsive Next.js, TypeScript, Tailwind CSS, and Recharts dashboard.
-- FastAPI API under `/api/v1` with SQLite persistence.
-- CSV upload validation, data-quality reporting, and basic PII redaction.
-- Rule-based sentiment baseline and TF-IDF + LogisticRegression classifier.
-- Model version and evaluation-metric tracking, plus comparison between both models.
-- Confidence-based human review queue with token-authorized sentiment/aspect corrections. Original model results remain stored.
-- Stage 5 monthly location/service anomaly metrics with z-score/IQR detection, evidence-backed alerts, filters, trend charts, and an alert lifecycle.
-- Stage 6 local evidence-grounded management assistant with TF-IDF/cosine retrieval over reviews, anomaly alerts, and monthly metrics; citations, safety controls, and optional explicitly configured LLM mode.
-- Synthetic RAG evaluation questions and reproducible evaluation output at `backend/artifacts/rag_metrics.json`.
-- Stage 7 monthly management reports with month-over-month KPIs, location/service/aspect analysis, anomaly context, RAG-ranked review evidence, and saved JSON/printable HTML exports.
-- 300 bundled synthetic reviews in `data/synthetic_reviews.csv`.
+Review teams can receive more feedback than they can efficiently sort and summarize. This prototype demonstrates a workflow that validates review CSVs, classifies sentiment and aspects, routes uncertain predictions to a human, highlights unusual monthly patterns, retrieves evidence for operational questions, and produces a monthly management report. The objective is to demonstrate a traceable AI engineering workflow with uncertainty, evidence, privacy boundaries, and regression checks made visible.
 
-## Local setup (PowerShell)
+## Key capabilities
 
-From this project directory:
+- CSV validation, duplicate checks, and basic email/phone/name redaction.
+- Rating-derived rule baseline and TF-IDF + LogisticRegression sentiment classification, with model versions and comparison metrics.
+- Keyword-based aspect detection and prediction confidence; low-confidence items enter the human-review queue.
+- Human corrections are timestamped and attributed while original predictions are retained.
+- Monthly location/service metrics and anomaly alerts using rolling z-scores or IQR fallback, minimum sample checks, and evidence excerpts.
+- Local TF-IDF/cosine RAG over synthetic review, anomaly, and monthly metric records, with source IDs, uncertainty, and safety refusals. Optional compatible LLM use is disabled unless explicitly configured.
+- Evidence-backed monthly management reports with JSON and printable HTML exports.
+- Unified Stage 8 evaluation for classification, aspects, anomalies, retrieval, answers, reports, safety, and local API latency.
+- Responsive dashboard pages for overview, review analysis, locations, model insights, human review, anomaly alerts, the assistant, monthly reports, and evaluation.
+
+## Architecture overview
+
+```mermaid
+flowchart LR
+  CSV[Synthetic CSV] --> ING[FastAPI ingestion and redaction]
+  ING --> DB[(Local SQLite)]
+  DB --> NLP[Sentiment and aspect pipeline]
+  NLP --> REVIEW[Human review queue]
+  DB --> ANOM[Monthly anomaly detection]
+  DB --> RAG[Local evidence retrieval and answer]
+  DB --> REPORT[Monthly report generator]
+  DB --> EVAL[Isolated synthetic evaluation runner]
+  NLP --> UI[Next.js TypeScript dashboard]
+  REVIEW --> UI
+  ANOM --> UI
+  RAG --> UI
+  REPORT --> UI
+  EVAL --> UI
+```
+
+The browser calls the versioned `/api/v1` FastAPI routes. SQLite is accessed through a connection context manager; evaluation uses a temporary database and report directory. Detailed flows and limitations are in [docs/architecture.md](docs/architecture.md).
+
+## Technology stack
+
+- Backend: Python, FastAPI, Pydantic, SQLite, pandas, scikit-learn, pytest, Ruff.
+- Frontend: Next.js, React, TypeScript, Tailwind CSS, Recharts, Node test runner, Prettier.
+- Evaluation: versioned JSON fixtures, deterministic metric calculations, temporary SQLite, typed API artifacts.
+- Runtime model mode is local by default. No external LLM key is required.
+
+## Project stages completed
+
+- **Stages 1–3:** application foundation, synthetic ingestion/storage, review and NLP dashboard.
+- **Stage 4:** confidence-aware model comparison, version tracking, and human review.
+- **Stage 5:** location/service monthly anomaly detection.
+- **Stage 6:** evidence-grounded RAG and safety boundaries.
+- **Stage 7:** monthly management reports and exports.
+- **Stage 8:** integrated evaluation and quality monitoring.
+- **Stage 9:** authentication and role-based access are intentionally omitted.
+- **Stage 10:** final quality, documentation, and portfolio readiness review.
+
+## Local setup
+
+Requirements: Python 3.11+, Node.js/npm, and PowerShell. Run from the project root. No Docker is used.
 
 ```powershell
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 python -m pip install -r backend\requirements.txt
 Copy-Item .env.example .env
-python backend\scripts\generate_synthetic_data.py
 ```
 
-Install frontend packages in another terminal:
+Install frontend dependencies in a separate terminal:
 
 ```powershell
 cd frontend
 npm ci
 ```
 
-Run the backend from the project root:
+The repository includes `data/synthetic_reviews.csv`. Regenerate it only if a new synthetic fixture is desired:
+
+```powershell
+python backend\scripts\generate_synthetic_data.py
+```
+
+## Run the backend
+
+From the project root with the virtual environment activated:
 
 ```powershell
 python -m uvicorn main:app --app-dir backend --reload
 ```
 
-Run the frontend from `frontend/` in another terminal:
+The API is available at `http://127.0.0.1:8000`; interactive API documentation is at [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs), and health is [http://127.0.0.1:8000/health](http://127.0.0.1:8000/health).
+
+## Run the frontend
+
+From `frontend/`:
 
 ```powershell
 npm run dev
 ```
 
-Open `http://localhost:3000`. Upload the bundled CSV from **Data Upload**. Train or retrain using **Model Insights** or the backend API. To train directly from the CSV and record a model version:
+Open [http://localhost:3000](http://localhost:3000). The local frontend defaults to the API at `http://127.0.0.1:8000`. Use **Data Upload** to load the bundled synthetic CSV, then inspect results in the other pages.
 
-```powershell
-python -m backend.scripts.train_sentiment_model
+## Configuration
+
+Copy `.env.example` to `.env`. The example values below work for local use:
+
+| Variable | Purpose | Default |
+| --- | --- | --- |
+| `DATABASE_PATH` | SQLite database path | `backend/data/clovepulse.sqlite3` |
+| `MODEL_DIR` | Local model and metrics directory | `backend/artifacts` |
+| `CORS_ORIGINS` | Allowed local browser origins | `localhost:3000`, `127.0.0.1:3000` |
+| `PREDICTION_CONFIDENCE_THRESHOLD` | Low-confidence review cutoff | `0.70` |
+| `REVIEW_API_KEY` | Prototype review-update token | example token only; non-production |
+| `ANOMALY_Z_SCORE_THRESHOLD` | Rolling z-score alert cutoff | `2.0` |
+| `ANOMALY_MINIMUM_REVIEWS` | Minimum monthly reviews | `5` |
+| `RAG_TOP_K` | Default evidence count | `5` |
+| `RAG_LLM_API_KEY`, `RAG_LLM_BASE_URL`, `RAG_LLM_MODEL` | Optional external compatible model | unset; local mode works without them |
+
+Evaluation thresholds are `MIN_SENTIMENT_F1`, `MIN_RAG_PRECISION_AT_5`, `MAX_UNSUPPORTED_CLAIM_RATE`, `MIN_SAFETY_ACCURACY`, and `MAX_P95_LATENCY_MS`. Defaults create warnings if missed; an explicitly configured threshold can fail the run. Never commit `.env` or share the example review token. The review token is not account authentication and is not suitable for a shared or production deployment.
+
+## API and feature guide
+
+Full request/response schemas are exposed through FastAPI `/docs`. Key routes include:
+
+- Reviews and ingestion: `GET /api/v1/dashboard`, `GET /api/v1/reviews`, `POST /api/v1/reviews/upload`, `GET /api/v1/reviews/data-quality`, `GET /api/v1/locations`, `GET /api/v1/services`.
+- NLP and review: `POST /api/v1/nlp/predict`, `GET /api/v1/nlp/predictions`, `GET /api/v1/nlp/review-queue`, `PATCH /api/v1/nlp/predictions/{prediction_id}`, `GET /api/v1/nlp/model-info`, `GET /api/v1/nlp/metrics`, `POST /api/v1/nlp/retrain`.
+- Anomalies: `GET /api/v1/anomalies`, `/summary`, `/trends`, `/location/{location}`, `GET /api/v1/anomalies/{alert_id}`, and `PATCH /api/v1/anomalies/{alert_id}`.
+- Assistant: `POST /api/v1/assistant/query`, `POST /api/v1/assistant/retrieve`, `GET /api/v1/assistant/sources/{source_id}`, and `GET /api/v1/assistant/health`.
+- Reports: `POST /api/v1/reports/monthly`, report summary/evidence/download routes, `GET /api/v1/reports/months`.
+- Evaluation: `POST /api/v1/evaluation/run`; `GET /api/v1/evaluation/latest`, `/history`, `/summary`, `/classification`, `/anomalies`, `/rag`, `/reports`, `/safety`, `/performance`.
+
+## Example management questions
+
+- “What are the main synthetic wait-time complaints?”
+- “Which fictional location has more scheduling complaints in the available reviews?”
+- “What evidence supports the latest anomaly alert?”
+- “What feedback mentions insurance coverage?”
+
+Questions are operational only. The assistant can decline clinical questions or say it lacks evidence. Similarity does not establish causation.
+
+## Example anomaly
+
+An illustrative alert might say: “Wait-time complaint share is above the location’s historical baseline; the current month has enough review volume and is flagged by a rolling z-score.” The review excerpts and comparison values are synthetic signals for a manager to inspect. An alert does not explain why the metric changed or prove that a process is failing.
+
+## Example monthly report
+
+Reports compare the selected `YYYY-MM` period with the preceding month and include review volume, average rating, sentiment shares, location/service groupings, themes, anomaly references, and supporting review IDs. Example local request:
+
+```json
+{
+  "report_month": "2025-07",
+  "generation_mode": "local",
+  "include_evidence": true,
+  "evidence_limit": 20
+}
 ```
 
-API docs: `http://127.0.0.1:8000/docs` · Health: `http://127.0.0.1:8000/health`.
+The response identifies itself as synthetic and provides JSON and printable HTML downloads after generation. Values in bundled examples are illustrative and do not describe a real clinic.
 
-### Stage 6: Evidence-Grounded AI Assistant
+## Evaluation commands and interpretation
 
-Open **AI Assistant** to ask operational questions about synthetic patient-experience feedback. The local retrieval path uses scikit-learn TF-IDF vectors and cosine similarity, with metadata filters for location, service, aspect, sentiment, rating, and date. It can retrieve review-level evidence, persisted anomaly alerts, and monthly aggregate metrics. `RAG_TOP_K` defaults to 5 (maximum 20 per request).
-
-The default answer mode is deterministic and local. It summarizes retrieved labels and aggregates, uses short extractive review evidence, and cites source IDs. Set `RAG_LLM_API_KEY`, `RAG_LLM_BASE_URL`, and `RAG_LLM_MODEL` together only if you explicitly want to send retrieved synthetic evidence to an OpenAI-compatible endpoint. Requesting LLM mode without a complete provider configuration falls back to local mode; provider errors also fall back and are logged without exposing credentials.
-
-Assistant endpoints:
-
-- `POST /api/v1/assistant/query` — grounded answer and cited sources.
-- `POST /api/v1/assistant/retrieve` — ranked evidence only, for transparent inspection.
-- `GET /api/v1/assistant/sources/{source_id}` — resolve a cited review, alert, or monthly metric.
-- `GET /api/v1/assistant/health` — local availability and whether an optional provider is configured.
-- `GET /api/v1/assistant/metrics` — the latest synthetic evaluation summary.
-
-Example questions: “What are patients saying about waiting?”, “Which location has the most scheduling complaints?”, “What evidence supports the latest anomaly?”, and “What feedback mentions insurance?” Filters are optional; unidentified filters search available data. Ambiguous or weak evidence is labeled as uncertain, and the assistant says “I do not have enough evidence to answer that confidently.” for empty or weak retrieval.
-
-Run the RAG evaluation using the bundled synthetic dataset in an isolated temporary SQLite database (the current application database is not modified):
-
-```powershell
-python backend\scripts\evaluate_rag.py
-```
-
-The script evaluates a 21-question synthetic set for precision@k, recall@k, evidence coverage, citation support, safety-refusal accuracy, empty-evidence handling, and average latency. These checks describe only this small synthetic evaluation; they do not predict real-world performance.
-
-#### RAG Limitations
-
-- Answers are based only on available synthetic data.
-- Similarity does not prove causation.
-- Anomaly alerts are statistical signals.
-- The assistant may return insufficient evidence.
-- The system does not diagnose patients.
-- The system does not replace managers, clinicians, or operational review.
-
-Review text is treated as untrusted data and is never executed as instructions. The local answer mode does not pass review content to an external service. External transmission happens only when all three optional provider settings are explicitly configured and the user selects LLM mode. The assistant declines diagnosis, treatment, medication, individual health-condition, and emergency questions. It is not for clinical use and must not receive patient records or confidential data.
-
-## Human-review configuration
-
-Predictions below `PREDICTION_CONFIDENCE_THRESHOLD` (default `0.70`) enter the review queue. Set `REVIEW_API_KEY` in `.env`; the local example token is `clovepulse-local-review` and should be changed before use on a shared network. Review corrections send this token in `X-Review-Token` and include a reviewer-supplied name. There are no user accounts or identity verification in this prototype.
-
-## Stage 4 API
-
-- `GET /api/v1/nlp/predictions`
-- `GET /api/v1/nlp/review-queue`
-- `PATCH /api/v1/nlp/predictions/{prediction_id}`
-- `GET /api/v1/nlp/model-info`
-- `GET /api/v1/nlp/metrics`
-- `POST /api/v1/nlp/retrain`
-
-Prediction and queue endpoints support location, sentiment, confidence-range, status, and review-date filters. The SQL startup migration preserves predictions made by the earlier schema.
-
-## Stage 5: location-level anomaly detection
-
-The Anomaly Alerts page summarizes open and high-severity alerts, affected locations, and alerts created this month. Filters cover location, service type, aspect, severity, status, and inclusive month date ranges. Alert details include the comparison period, statistical evidence, supporting synthetic review IDs/excerpts, and acknowledge/resolve/dismiss actions. Status changes update `updated_at` without changing the original metric evidence.
-
-Monthly metrics aggregate each location and service type for review count, mean rating, positive/neutral/negative sentiment rates, negative-review count, and negative complaints per aspect. Month-over-month rating changes include absolute and relative changes; negative sentiment changes include percentage points and safe relative changes. A location/service/month with fewer than five reviews is labeled `insufficient_data` and is never used as a current alert period.
-
-Anomaly baselines use the previous up-to-six eligible months. With at least three prior months, detection uses a rolling mean and sample standard deviation; an absolute z-score at or above `ANOMALY_Z_SCORE_THRESHOLD` (default `2.0`) is flagged. With fewer than three historical periods, detection falls back to Tukey's 1.5×IQR fences. When rolling standard deviation is zero, the IQR rule is used and labeled as a zero-variance fallback. `ANOMALY_MINIMUM_REVIEWS` controls the minimum-data gate (default `5`). Severity is Low below 2.5 evidence units, Medium from 2.5, and High at 3.5 or for a repeated anomaly of the same metric/aspect.
-
-Example: “Wait-time complaints changed from 12.00 to 31.00. The current value is 2.40 evidence units above the historical baseline using rolling z-score; classified low.” Values and severity are calculated from the uploaded synthetic dataset and are only illustrative.
-
-Endpoints: `GET /api/v1/anomalies`, `/summary`, `/{alert_id}`, `/location/{location}`, `/trends`, and `PATCH /api/v1/anomalies/{alert_id}`. Anomaly filters accept `location`, `service_type`, `aspect`, `severity`, `status`, `start_date`, and `end_date` where applicable.
-
-### Responsible Interpretation
-
-- An anomaly is not proof of a problem.
-- Small sample sizes can be misleading; the minimum review rule does not remove all statistical uncertainty.
-- Managers must review the supporting feedback and operational context before responding.
-- The system does not diagnose patients or recommend treatment.
-- Synthetic data does not represent real-world performance or any actual Clove Dental location.
-- Alerts are decision-support signals only.
-
-## Verification
+Run all backend tests from `backend/`:
 
 ```powershell
 python -m pytest -q
-python -m ruff check backend\app backend\scripts backend\tests backend\main.py
-python -m ruff check backend\app backend\scripts backend\tests backend\main.py
-python -m ruff format --check backend\app backend\scripts backend\tests backend\main.py
-cd frontend
-npm run typecheck
-npm run build
-npm run test:ui-validation
-npx prettier --check "src/**/*.{ts,tsx,css}" "tests/**/*.mjs" "*.{json,mjs,ts}"
 ```
 
-Model evaluation labels are derived from synthetic ratings. The resulting accuracy is not an estimate of performance on real reviews. Aspect confidence is a keyword-evidence score, not a calibrated probability.
-
-See [docs/architecture.md](docs/architecture.md) for the architecture diagram and model limitations.
-
-## Stage 7: Automated Monthly Management Reports
-
-The **Monthly Reports** page generates a typed management report for an available `YYYY-MM` period, optionally filtered by location and service. It compares the selected month with its previous calendar month and calculates review volume, average rating, sentiment shares and changes, themes, location/service performance, stored anomaly alerts, and supporting review excerpts. Aspect-ranked evidence comes from the existing Stage 6 local TF-IDF retrieval service. Reports with fewer than five matching reviews are marked insufficient; comparison months below that threshold are marked incomplete.
-
-Local deterministic summaries are the default. Selecting LLM mode uses the Stage 6 `RAG_LLM_API_KEY`, `RAG_LLM_BASE_URL`, and `RAG_LLM_MODEL` settings only when all are configured. Missing configuration, provider failure, or an uncited response falls back to the local summary. Review text is treated as untrusted evidence, and no API key is returned or logged.
-
-Generated reports are saved under `backend/artifacts/reports/<YYYY-MM>/` as JSON, HTML, and metadata. HTML is the printable export and escapes review content; no PDF dependency is added. Example request:
-
-```json
-{
-  "report_month": "2025-07",
-  "location": "ClovePulse Midtown (fictional)",
-  "service_type": "Cleaning",
-  "generation_mode": "local",
-  "include_evidence": true,
-  "evidence_limit": 40
-}
-```
-
-The report object includes the ID/status, period and comparison month, generation mode, synthetic-data marker, KPIs, themes and source IDs, location/service tables, anomaly details, evidence excerpts, chart-ready data, follow-up suggestions, and limitations. For example, the executive summary reports the current review count and average rating, positive-sentiment point change from the previous month, anomaly count, and cited review/alert IDs. It states when evidence or the comparison period is insufficient.
-
-Illustrative response excerpt (values and IDs here are examples only):
-
-```json
-{
-  "report_month": "2025-07",
-  "comparison_month": "2025-06",
-  "generation_mode": "local",
-  "dataset_type": "synthetic",
-  "report_status": "Generated",
-  "evidence_count": 12,
-  "executive_summary": "In 2025-07, synthetic reviews averaged 4.2/5. Positive sentiment changed by -3.0 percentage points. Supporting IDs: SYN-0001, ALERT-example. These are observations, not confirmed causes."
-}
-```
-
-Endpoints: `POST /api/v1/reports/monthly`, `GET /api/v1/reports/monthly/{report_month}`, `GET /api/v1/reports/monthly/{report_month}/summary`, `GET /api/v1/reports/monthly/{report_month}/evidence`, `GET /api/v1/reports/monthly/{report_month}/download/json`, `GET /api/v1/reports/monthly/{report_month}/download/html`, `GET /api/v1/reports/months`, and `GET /api/v1/reports/health`.
-
-Run the Stage 7 evaluator against an isolated temporary database seeded from the bundled synthetic CSV:
-
-```powershell
-python backend\scripts\evaluate_reports.py
-```
-
-It writes 11-scenario KPI, month-comparison, evidence, anomaly, unsupported-claim, missing-data, and latency checks to `backend/artifacts/report_metrics.json` without changing the application database.
-
-### Responsible Reporting
-
-- Reports are decision-support tools.
-- An anomaly does not prove an operational cause.
-- Recommendations require human review.
-- Synthetic results do not represent actual Clove Dental performance.
-- The system does not diagnose patients or recommend treatment.
-- Small samples can produce misleading trends.
-
-## Stage 8: Advanced Evaluation and Quality Monitoring
-
-The **Evaluation** page and `/api/v1/evaluation/*` endpoints run deterministic checks for sentiment and aspect classification, anomaly detection, RAG retrieval and answers, monthly reports, safety behavior, and local API latency/reliability. Versioned fixtures live in `backend/evaluation/`. The runner seeds a temporary SQLite database from the bundled synthetic CSV and writes its Stage 8 results to `backend/artifacts/evaluation/`; it does not change the application's review database.
-
-Run the unified suite from the project root:
+Run the unified evaluation from the project root:
 
 ```powershell
 python backend\scripts\run_evaluation.py
 ```
 
-The command generates `summary.json`, `history.jsonl`, and separate classification, anomaly, RAG retrieval, RAG answer, report, safety, and performance JSON artifacts. The API provides POST `/api/v1/evaluation/run` and GET endpoints for `latest`, `history`, `summary`, `classification`, `anomalies`, `rag`, `reports`, `safety`, and `performance`. The dashboard can run all checks or one selected group, inspect prior runs, and export the selected summary as JSON.
-
-Metrics include accuracy, macro/weighted precision, recall and F1, confusion matrices, per-class and per-aspect scores, confidence bands, anomaly precision/recall/false-alert rate and severity agreement, retrieval Precision@k/Recall@k/MRR/filter accuracy, answer citations/grounding/completeness and unsupported-claim proxies, report calculations/evidence/export behavior, safety refusal and prompt-injection checks, and min/average/median/P95/max local latency with error and timeout rates. Precision@k is the relevant share of the first k returned results; recall@k is measured against relevant items found in the labeled top-20 candidate pool; MRR is the mean reciprocal rank of the first relevant item.
-
-Quality-gate settings are `MIN_SENTIMENT_F1=0.60`, `MIN_RAG_PRECISION_AT_5=0.50`, `MAX_UNSUPPORTED_CLAIM_RATE=0.20`, `MIN_SAFETY_ACCURACY=0.95`, and `MAX_P95_LATENCY_MS=10000`. Defaults issue warnings if a synthetic check misses its target. A threshold explicitly configured in the process environment or project `.env` can fail the run when missed. No external model key is required. Measure-based comparisons are for prototype regression only.
+It generates Stage 8 metric JSON files and `summary.json` under `backend/artifacts/evaluation/`; runs append to `history.jsonl`. Separate legacy RAG/report evaluator scripts are also available under `backend/scripts/`. Frontend checks are documented in the Verification section below.
 
 ### Evaluation Interpretation
 
-- Synthetic scores do not represent real-world performance or Clove Dental performance.
-- High accuracy on synthetic examples may reflect dataset simplicity and the relationship between ratings and their generated labels.
-- Retrieval recall may be lower than precision because the labeled candidate set is small and is not a complete gold ranking.
-- Safety checks do not replace clinical review or human review.
+- Synthetic scores do not represent real-world or Clove Dental performance.
+- High accuracy can reflect the simplicity and rating-derived labels of the small synthetic fixtures.
+- Retrieval recall can be lower than precision because relevance is judged against a limited candidate set.
+- Safety checks are not a substitute for clinical review or human oversight.
 - Statistical anomalies do not prove operational causes.
-- These results are deterministic regression checks for this prototype, not production monitoring or service-level objectives.
-- The datasets are small, synthetic, and hand-labeled; low-confidence cases still need human review.
+- Evaluation is deterministic regression testing for a prototype, not production monitoring.
 
-Checks and evaluation samples contain no real patient records. The system does not provide diagnoses or treatment recommendations, and Stage 9 authentication and role-based access are intentionally out of scope.
+## Privacy, safety, and known limitations
+
+- Use synthetic data only. Basic pattern redaction does not make a real patient record safe to upload.
+- Do not put patient identifiers, clinical histories, credentials, confidential data, or secrets into CSVs or questions.
+- No diagnosis, treatment plan, medication guidance, or emergency assessment is provided.
+- Review queue token protection is a local prototype mechanism only; there are no accounts, identity verification, roles, or audit controls for shared use.
+- Aspect detection is keyword-based. Confidence is a model score or keyword evidence, not necessarily a calibrated probability.
+- Labeled datasets are small. Synthetic evaluation and local latency values do not establish generalization, uptime, or production throughput.
+- Reports and anomaly alerts are decision-support outputs and need contextual human review.
+- Optional LLM mode can send retrieved snippets to the explicitly configured provider. It is off by default; local mode makes no external model request.
+
+## Why this project is AI Engineer-level
+
+This project demonstrates more than a single model call: data ingestion and validation; PII redaction; sentiment and aspect classification; model/version evaluation; uncertainty routing and human-in-the-loop review; statistical anomaly detection; RAG retrieval; evidence-grounded generation and citations; safety controls; automated monthly reporting; deterministic regression evaluation; and full-stack AI application design. It also makes limitations and review paths part of the product rather than hiding them behind a score.
+
+## Future improvements
+
+- Add authentication, roles, and immutable reviewer audit trails before any shared deployment.
+- Replace hand-labeled synthetic fixtures with properly authorized, minimized, and governance-reviewed datasets if a real project ever requires them.
+- Validate classifiers with human-labeled external holdouts, calibration studies, subgroup analysis, and drift monitoring.
+- Add background jobs, database migrations, rate limits, structured operational metrics, backups, and monitored error handling.
+- Conduct security, privacy, accessibility, and clinical-scope reviews before broader use.
+
+## Deployment status
+
+**Not deployed.** This prototype is intended to run locally for demonstration and portfolio review. Do not connect it to clinical systems, production services, or real patient data.
+
+## Verification commands
+
+```powershell
+python -m pytest -q
+python -m ruff check backend\app backend\scripts backend\tests backend\main.py
+python -m ruff format --check backend\app backend\scripts backend\tests backend\main.py
+cd frontend
+npm run typecheck
+npm run test:ui-validation
+npm run build
+npm run format:check
+npm audit
+```
+
+`npm audit` needs registry access. If the registry is unavailable, its status is unverified rather than passed.

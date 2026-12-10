@@ -8,8 +8,14 @@ coverage.xml
 .env
 .env.*
 !.env.example
-backend/data/*.sqlite3
+backend/data/*.sqlite3*
+backend/data/*.db
 backend/artifacts/*.joblib
+backend/artifacts/reports/
+*.sqlite3*
+*.db
+*.log
 frontend/node_modules/
 frontend/.next/
 frontend/out/
+frontend/.turbo/

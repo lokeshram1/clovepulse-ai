@@ -165,3 +165,69 @@ Quality gates use `MIN_SENTIMENT_F1`, `MIN_RAG_PRECISION_AT_5`, `MAX_UNSUPPORTED
 ### Evaluation Interpretation
 
 Synthetic scores do not represent real-world performance. High accuracy on synthetic data may reflect the simplicity of a small labeled dataset. Retrieval recall may be lower than precision because relevance is assessed over a limited candidate set. Safety checks are not a substitute for clinical or human review. Statistical anomalies do not establish their operational cause. Evaluation is prototype regression testing, not production monitoring.
+
+## Final system architecture and local interaction model
+
+```mermaid
+flowchart TB
+  Browser[Next.js responsive UI]
+  API[FastAPI typed /api/v1 routes]
+  VALID[Request validation and normalized JSON errors]
+  ING[CSV checks, duplicate handling, basic redaction]
+  NLP[Sentiment model and keyword aspects]
+  REVIEW[Confidence gate and human corrections]
+  DB[(Local SQLite via context-managed connections)]
+  ANOM[Monthly aggregation and z-score/IQR alerts]
+  RAG[TF-IDF/cosine retrieval, grounded local response]
+  REPORT[Monthly report aggregation and evidence export]
+  EVAL[Stage 8 runner: synthetic fixtures + temporary DB]
+  ART[(Local model, report, and evaluation artifacts)]
+  Browser --> API --> VALID
+  VALID --> ING --> NLP --> DB
+  DB --> REVIEW --> DB
+  DB --> ANOM --> DB
+  DB --> RAG
+  DB --> REPORT --> ART
+  EVAL --> ART
+  DB --> API --> Browser
+  ART --> API
+  MODEL[Optional explicitly configured LLM] -. opt-in external call .-> RAG
+```
+
+The application runs locally: the browser and API are separate development servers, SQLite and generated artifacts remain on the local filesystem, and CORS defaults to the two localhost frontend origins. Credentials are not sent as browser cookies. Optional LLM settings remain unset by default. No hosted service or deployment is part of this project. Evaluation redirects its database and report writes to a temporary directory that is removed when the run exits; versioned metric artifacts are deliberately written to the backend artifact directory.
+
+### Data flow
+
+1. A user selects a CSV in the frontend. FastAPI limits upload size, validates extension and required fields, checks dates/ratings, removes duplicate IDs within the file, and redacts a few common text patterns.
+2. Accepted synthetic rows are persisted with an ingestion record and quality report. A prediction record stores sentiment, confidence, aspects, model/version, status, original output, and review metadata.
+3. Dashboard and review endpoints read stored records. Monthly reports and anomaly routes aggregate records by period, location, service, and aspect.
+4. Assistant requests are classified as operational, clinical/sensitive, or unsupported. Operational queries retrieve local evidence and return source IDs, confidence, and limitations.
+5. The evaluation runner seeds a temporary SQLite DB from the bundled CSV, executes all selected versioned fixtures, validates its typed summary, and stores outputs under `backend/artifacts/evaluation/`.
+
+### NLP and human-review flow
+
+The active local classifier predicts sentiment and confidence from review text and rating. Aspect categories are detected from curated keywords, with evidence scores. Predictions below `PREDICTION_CONFIDENCE_THRESHOLD` receive `needs_review`; other predictions start as accepted. A reviewer submits a correction through the token-protected local route. The service records `reviewed_at` and the supplied reviewer label, marks the prediction reviewed, and retains the original sentiment/aspect fields. The token is a prototype gate, not user identity or access control.
+
+### Anomaly-detection flow
+
+Review rows are aggregated to monthly location/service metrics. A sample-count check blocks alert generation below the configured minimum. When enough historical months exist, a rolling z-score is used; short history and zero variance use an IQR fallback. Alerts include the measured metric, baseline, method, severity, comparison period, and available supporting excerpts. Alert lifecycle status may change while evidence stays fixed.
+
+### RAG flow
+
+The query is screened for medical advice, private data, credential/configuration requests, and prompt-disclosure attempts before retrieval. Local TF-IDF/cosine ranking returns review/anomaly/monthly-metric sources and metadata. The local answer builder uses retrieved facts and IDs, and provides an insufficient-evidence response where appropriate. Review excerpts are untrusted data. An external provider is only called if all optional settings are configured and a request selects LLM mode; configured external mode should be treated as a data-sharing boundary.
+
+### Report-generation flow
+
+The report service validates its month and filters, loads current and previous-month records, calculates KPIs and grouped summaries, fetches saved anomaly evidence, and ranks review excerpts through local retrieval. It records limitations and insufficient-data conditions, then can write JSON and escaped printable HTML exports. Local summaries are the default; optional LLM rewrites are gated and may fall back to deterministic output.
+
+### Evaluation flow
+
+The CLI and API use the same evaluator. Dataset versions are read from the manifest. Classification, anomaly, retrieval, answer, report, safety, and performance functions return metric groups with definitions and limitations. Configured thresholds are reported as pass/warning/fail; defaults warn instead of failing the full run. The summary, per-group files, and append-only history are exposed to the dashboard through typed evaluation endpoints. These results measure test-fixture behavior and local execution only.
+
+### Frontend/backend interaction
+
+Each route uses the shared fetch wrapper in `frontend/src/lib/api.ts`, which disables caching and maps structured API errors into actionable messages. Pages show loading, empty, success, and error states where data is fetched or changed. The primary navigation indicates the active page and remains horizontally scrollable at narrow widths. No frontend state is authoritative; decisions are validated again by the API.
+
+### Local-only deployment model
+
+Run Uvicorn with `backend` as the import directory and run Next.js separately. The default SQLite/model paths are project-local; environment values can override them. `.env`, database files, local report exports, joblib models, and local service logs are ignored where appropriate. The example review token is public and non-production. Authentication, RBAC, production secrets, backups, observability, infrastructure, and deployment have not been implemented.

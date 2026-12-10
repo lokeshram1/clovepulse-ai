@@ -11,9 +11,28 @@ export type Review = {
 };
 export type Dashboard = {
   total_reviews: number;
-  average_rating: number;
+  average_rating: number | null;
   positive_percent?: number;
-  negative_percent?: number;
+  negative_percent?: number | null;
+  open_anomalies: number;
+  latest_report: {
+    report_month: string;
+    report_status: string;
+    generated_at: string;
+  } | null;
+  latest_evaluation: {
+    evaluation_status: "Passed" | "Failed" | "Completed with warnings";
+    timestamp: string;
+    evaluation_run_id: string;
+  } | null;
+  recent_activity: Array<{
+    id: number;
+    created_at: string;
+    accepted_count: number;
+    rejected_count: number;
+    duplicate_count: number;
+    pii_redaction_count: number;
+  }>;
   top_complaint_category?: string | null;
   sentiment_distribution: Record<string, number>;
   aspect_frequency: Record<string, number>;

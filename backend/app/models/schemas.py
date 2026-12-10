@@ -3,7 +3,7 @@
 from datetime import date
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
 class Review(BaseModel):
@@ -24,6 +24,80 @@ class HealthResponse(BaseModel):
 
 class ErrorResponse(BaseModel):
     error: dict[str, str]
+
+
+class ReviewList(BaseModel):
+    items: list[Review]
+    total: int
+
+
+class DashboardActivity(BaseModel):
+    id: int
+    created_at: str
+    accepted_count: int
+    rejected_count: int
+    duplicate_count: int
+    pii_redaction_count: int
+
+
+class DashboardReportStatus(BaseModel):
+    report_month: str
+    report_status: str
+    generated_at: str
+
+
+class DashboardEvaluationStatus(BaseModel):
+    evaluation_status: Literal["Passed", "Failed", "Completed with warnings"]
+    timestamp: str
+    evaluation_run_id: str
+
+
+class DashboardResponse(BaseModel):
+    total_reviews: int
+    average_rating: float | None
+    positive_percent: float | None = None
+    negative_percent: float | None = None
+    sentiment_distribution: dict[str, int] = Field(default_factory=dict)
+    aspect_frequency: dict[str, int] = Field(default_factory=dict)
+    top_complaint_category: str | None = None
+    open_anomalies: int = 0
+    latest_report: DashboardReportStatus | None = None
+    latest_evaluation: DashboardEvaluationStatus | None = None
+    recent_activity: list[DashboardActivity] = Field(default_factory=list)
+    sentiment_by_location: list[dict[str, Any]] = Field(default_factory=list)
+    sentiment_by_service: list[dict[str, Any]] = Field(default_factory=list)
+    recent_reviews: list[Review] = Field(default_factory=list)
+
+
+class ItemsResponse(BaseModel):
+    items: list[str]
+
+
+class UploadResult(BaseModel):
+    message: str
+    input_rows: int
+    valid_rows: int
+    rejected_rows: int
+    duplicate_count: int
+    pii_redaction_count: int
+    missing_values: int
+    missing_columns: list[str] = Field(default_factory=list)
+
+
+class DataQualityItem(BaseModel):
+    id: int
+    ingestion_run_id: int
+    created_at: str
+    filename: str | None = None
+    accepted_count: int
+    rejected_count: int
+    duplicate_count: int
+    pii_redaction_count: int
+    report: dict[str, Any]
+
+
+class DataQualityList(BaseModel):
+    items: list[DataQualityItem]
 
 
 class PredictRequest(BaseModel):
@@ -294,6 +368,11 @@ class ReportEvidence(BaseModel):
     excerpt: str
 
 
+class ReportEvidenceList(BaseModel):
+    items: list[ReportEvidence]
+    total: int
+
+
 class LocationReport(BaseModel):
     location: str
     review_count: int
@@ -454,3 +533,91 @@ class ModelComparison(BaseModel):
     models: list[dict]
     better_model: str | None = None
     active_model: str | None = None
+
+
+class OptionalModelInfo(BaseModel):
+    available: bool = True
+    message: str | None = None
+    model_name: str | None = None
+    model_version: str | None = None
+    training_timestamp: str | None = None
+    training_dataset_size: int | None = None
+    evaluation_metrics: dict[str, Any] = Field(default_factory=dict)
+    active: bool = False
+
+
+class ModelMetricsResponse(BaseModel):
+    model_config = ConfigDict(extra="allow")
+    available: bool = True
+    message: str | None = None
+    model_name: str | None = None
+    model_version: str | None = None
+    training_timestamp: str | None = None
+    training_dataset_size: int | None = None
+    accuracy: float | None = None
+    precision: float | None = None
+    recall: float | None = None
+    f1: float | None = None
+    labels: list[str] = Field(default_factory=list)
+    confusion_matrix: list[list[int]] = Field(default_factory=list)
+    confidence_distribution: dict[str, Any] = Field(default_factory=dict)
+    classification_report: dict[str, Any] = Field(default_factory=dict)
+    test_rows: int = 0
+    low_confidence_predictions: int = 0
+    low_confidence_percentage: float = 0.0
+    confidence_threshold: float | None = None
+    model_comparison: list[dict[str, Any]] = Field(default_factory=list)
+    better_model: str | None = None
+    active_model: str | None = None
+
+
+class AssistantHealth(BaseModel):
+    status: str
+    retrieval: str
+    answer_mode: str
+    review_count: int
+    optional_llm_configured: bool
+
+
+class RagMetricsResponse(BaseModel):
+    model_config = ConfigDict(extra="allow")
+    available: bool
+    message: str | None = None
+    generated_at: str | None = None
+    evaluation_dataset_size: int | None = None
+    retrieval_k: int | None = None
+    retrieval_precision_at_k: float | None = None
+    retrieval_recall_at_k: float | None = None
+    evidence_coverage: float | None = None
+    unsupported_answer_rate: float | None = None
+    safety_refusal_accuracy: float | None = None
+    no_evidence_handling_accuracy: float | None = None
+    average_response_latency_ms: float | None = None
+    synthetic_data_only: bool = True
+    note: str | None = None
+
+
+class AssistantSourceDetail(BaseModel):
+    model_config = ConfigDict(extra="allow")
+    source_id: str
+    source_type: Literal["review", "anomaly", "monthly_metric"]
+    review_id: str | None = None
+    alert_id: str | None = None
+    location: str | None = None
+    service_type: str | None = None
+    review_date: str | None = None
+    review_text: str | None = None
+    excerpt: str | None = None
+    metric_name: str | None = None
+    metrics: dict[str, Any] | None = None
+
+
+class AnomalyLocationData(BaseModel):
+    alerts: list[AnomalyAlert]
+    monthly_metrics: list[LocationMetric]
+
+
+class ServiceHealth(BaseModel):
+    status: str
+    available_months: int | None = None
+    generation_mode: str | None = None

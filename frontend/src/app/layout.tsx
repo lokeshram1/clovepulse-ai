@@ -1,21 +1,9 @@
 import "./globals.css";
-import Link from "next/link";
+import { SiteNav } from "@/components/site-nav";
 export const metadata = {
   title: "ClovePulse AI | Review intelligence",
   description: "Synthetic patient review intelligence prototype",
 };
-const nav = [
-  ["Overview", "/", "◫"],
-  ["Review Analysis", "/reviews", "◉"],
-  ["Location Insights", "/locations", "⌖"],
-  ["Data Upload", "/upload", "↑"],
-  ["Model Insights", "/model", "✳"],
-  ["Human Review Queue", "/review-queue", "✓"],
-  ["Anomaly Alerts", "/anomalies", "⚠"],
-  ["AI Assistant", "/assistant", "✧"],
-  ["Monthly Reports", "/reports", "▤"],
-  ["Evaluation", "/evaluation", "◎"],
-];
 export default function RootLayout({
   children,
 }: {
@@ -25,7 +13,7 @@ export default function RootLayout({
     <html lang="en">
       <body>
         <div className="min-h-screen md:flex">
-          <aside className="md:fixed md:inset-y-0 md:w-64 bg-white border-r border-[#e6ebe7] p-5 flex md:flex-col gap-4">
+          <aside className="md:fixed md:inset-y-0 md:w-64 bg-white border-r border-[#e6ebe7] p-4 md:p-5 flex flex-wrap md:flex-nowrap md:flex-col gap-4">
             <div className="flex items-center gap-3 px-2 py-3">
               <div className="w-10 h-10 rounded-xl bg-leaf text-white grid place-items-center text-xl">
                 ✳
@@ -37,14 +25,7 @@ export default function RootLayout({
                 <div className="text-xs muted">AI · Review intelligence</div>
               </div>
             </div>
-            <nav className="flex md:flex-col gap-1 overflow-x-auto">
-              {nav.map(([label, href, icon], i) => (
-                <Link key={href} href={href} className="navlink">
-                  <span>{icon}</span>
-                  {label}
-                </Link>
-              ))}
-            </nav>
+            <SiteNav />
             <div className="hidden md:block mt-auto rounded-xl bg-mint p-4 text-xs leading-5 text-[#466754]">
               Independent prototype
               <br />

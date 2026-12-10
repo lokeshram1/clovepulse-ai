@@ -354,7 +354,10 @@ export default function ReviewQueue() {
       </section>
       {error && (
         <div role="alert" className="card mb-5 text-red-700">
-          {error}
+          <p>{error}</p>
+          <button className="button-secondary mt-3" onClick={() => void load()}>
+            Retry
+          </button>
         </div>
       )}
       {savedMessage && (
@@ -363,7 +366,13 @@ export default function ReviewQueue() {
         </div>
       )}
       {loading ? (
-        <div className="card animate-pulse">Loading predictions…</div>
+        <div
+          role="status"
+          aria-label="Loading predictions"
+          className="card animate-pulse"
+        >
+          Loading predictions…
+        </div>
       ) : !items.length ? (
         <div className="card muted">
           {status === "needs_review"

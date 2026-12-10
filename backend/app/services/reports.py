@@ -965,3 +965,22 @@ def available_months() -> list[str]:
             "SELECT DISTINCT substr(review_date,1,7) AS month FROM reviews ORDER BY month DESC"
         )
     ]
+
+
+def latest_report_status() -> dict[str, str] | None:
+    """Return safe status metadata for the newest locally saved report."""
+    candidates: list[dict[str, Any]] = []
+    if not REPORT_ROOT.is_dir():
+        return None
+    for directory in REPORT_ROOT.iterdir():
+        if not directory.is_dir():
+            continue
+        candidates.extend(_metadata_items(directory.name))
+    if not candidates:
+        return None
+    newest = max(candidates, key=lambda item: str(item.get("generated_at", "")))
+    return {
+        "report_month": str(newest.get("report_month", "")),
+        "report_status": str(newest.get("report_status", "Unknown")),
+        "generated_at": str(newest.get("generated_at", "")),
+    }

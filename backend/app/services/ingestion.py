@@ -18,6 +18,7 @@ REQUIRED = [
     "service_type",
     "review_text",
 ]
+MAX_UPLOAD_BYTES = 10 * 1024 * 1024
 EMAIL = re.compile(r"\b[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}\b")
 PHONE = re.compile(r"(?<!\w)(?:\+?\d[\d .()\-]{7,}\d)(?!\w)")
 NAME = re.compile(
@@ -103,4 +104,9 @@ async def read_upload(
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     if not upload.filename or not upload.filename.lower().endswith(".csv"):
         raise HTTPException(415, detail={"message": "Upload a .csv file"})
-    return validate_csv(await upload.read())
+    content = await upload.read(MAX_UPLOAD_BYTES + 1)
+    if len(content) > MAX_UPLOAD_BYTES:
+        raise HTTPException(
+            413, detail={"message": "CSV file must be 10 MB or smaller"}
+        )
+    return validate_csv(content)
