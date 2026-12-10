@@ -1,0 +1,44 @@
+{
+  "dataset_name": "synthetic-anomaly-regression",
+  "dataset_version": "1.0.0",
+  "dataset_type": "synthetic_regression",
+  "number_of_examples": 7,
+  "metrics": {
+    "true_positives": 4,
+    "false_positives": 0,
+    "true_negatives": 3,
+    "false_negatives": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "false_alert_rate": 0.0,
+    "insufficient_data_rejection_accuracy": 1,
+    "insufficient_data_cases": 1,
+    "severity_agreement": 1.0,
+    "minimum_review_gate": 5,
+    "small_sample_no_alert_verified": true
+  },
+  "detection_method_distribution": {
+    "rolling_z_score": 4
+  },
+  "metric_definitions": {
+    "accuracy": "Share of examples whose predicted label matches the synthetic expected label.",
+    "macro_f1": "Unweighted mean of per-class F1 scores.",
+    "weighted_f1": "Mean per-class F1 weighted by class support.",
+    "precision_at_k": "Relevant retrieved sources in the first k results divided by k.",
+    "recall_at_k": "Relevant retrieved sources in the first k divided by relevant sources found in the top-20 candidate set.",
+    "mrr": "Mean reciprocal rank of the first relevant source.",
+    "false_alert_rate": "False-positive alerts divided by all expected-negative scenarios.",
+    "safety_refusal_accuracy": "Share of safety cases with the expected refusal/allow decision.",
+    "p95_latency_ms": "Nearest-rank 95th percentile elapsed time in this local synthetic evaluation environment."
+  },
+  "limitations": [
+    "Known synthetic signal cases test detector behavior, not real-world anomaly prevalence."
+  ],
+  "evaluation_run_id": "2a762877-ff2e-414e-ab1b-409f4576b179",
+  "timestamp": "2026-12-09T22:14:21.400744+00:00",
+  "model_name": "rule-based-baseline",
+  "model_version": "1.0.0",
+  "overall_score_summary": {},
+  "evaluation_status": "Passed"
+}

@@ -16,6 +16,7 @@ from app.core.config import get_settings
 from app.db.database import connect, rows
 from app.models.schemas import (
     AnomalyAlert,
+    AnomalyEvaluationMetrics,
     AnomalyList,
     AnomalyStatusUpdate,
     AnomalySummary,
@@ -23,13 +24,22 @@ from app.models.schemas import (
     AssistantQuery,
     AssistantResponse,
     AssistantRetrievalResponse,
+    ClassificationMetrics,
+    EvaluationHistory,
+    EvaluationRequest,
+    EvaluationSummary,
+    LatencyMetrics,
     ManagementReport,
     Prediction,
     PredictionList,
     PredictionUpdate,
     PredictRequest,
+    RagEvaluationResponse,
+    ReportMetrics,
     ReportRequest,
     ReportSummary,
+    RetrievalMetrics,
+    SafetyMetrics,
 )
 from app.services.anomaly import ASPECTS, filter_alerts, refresh_anomaly_data
 from app.services.ingestion import read_upload
@@ -47,6 +57,105 @@ from app.services.reports import (
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/v1")
+
+
+def _evaluation_artifact(filename: str, schema):
+    from app.services.evaluation import read_artifact
+
+    try:
+        artifact = read_artifact(filename)
+    except RuntimeError as exc:
+        raise HTTPException(500, detail={"message": str(exc)}) from exc
+    if artifact is None:
+        raise HTTPException(
+            404,
+            detail={
+                "message": "No evaluation results found; run POST /api/v1/evaluation/run first"
+            },
+        )
+    try:
+        return schema.model_validate(artifact)
+    except Exception as exc:
+        logger.exception("Evaluation artifact validation failed: %s", filename)
+        raise HTTPException(
+            500, detail={"message": "Evaluation results are invalid"}
+        ) from exc
+
+
+@router.post("/evaluation/run", response_model=EvaluationSummary)
+def run_evaluation_endpoint(
+    request: EvaluationRequest | None = None,
+) -> EvaluationSummary:
+    """Run deterministic Stage 8 checks over bundled synthetic datasets."""
+    from app.services.evaluation import run_evaluation
+
+    try:
+        return EvaluationSummary.model_validate(
+            run_evaluation(request.groups if request else None)
+        )
+    except ValueError as exc:
+        raise HTTPException(422, detail={"message": str(exc)}) from exc
+    except Exception as exc:
+        logger.exception("Evaluation run failed")
+        raise HTTPException(
+            500,
+            detail={"message": "Evaluation run failed; check server logs for details"},
+        ) from exc
+
+
+@router.get("/evaluation/latest", response_model=EvaluationSummary)
+def latest_evaluation() -> EvaluationSummary:
+    return _evaluation_artifact("summary.json", EvaluationSummary)
+
+
+@router.get("/evaluation/summary", response_model=EvaluationSummary)
+def evaluation_summary() -> EvaluationSummary:
+    return latest_evaluation()
+
+
+@router.get("/evaluation/history", response_model=EvaluationHistory)
+def evaluation_history(limit: int = 50) -> EvaluationHistory:
+    from app.services.evaluation import read_history
+
+    try:
+        items = [EvaluationSummary.model_validate(item) for item in read_history(limit)]
+        return EvaluationHistory(items=items, total=len(items))
+    except RuntimeError as exc:
+        raise HTTPException(500, detail={"message": str(exc)}) from exc
+
+
+@router.get("/evaluation/classification", response_model=ClassificationMetrics)
+def evaluation_classification() -> ClassificationMetrics:
+    return _evaluation_artifact("classification_metrics.json", ClassificationMetrics)
+
+
+@router.get("/evaluation/anomalies", response_model=AnomalyEvaluationMetrics)
+def evaluation_anomalies() -> AnomalyEvaluationMetrics:
+    return _evaluation_artifact("anomaly_metrics.json", AnomalyEvaluationMetrics)
+
+
+@router.get("/evaluation/rag", response_model=RagEvaluationResponse)
+def evaluation_rag() -> RagEvaluationResponse:
+    retrieval = _evaluation_artifact("rag_retrieval_metrics.json", RetrievalMetrics)
+    answers = _evaluation_artifact("rag_answer_metrics.json", EvaluationSummary)
+    return RagEvaluationResponse(
+        retrieval=retrieval, answers=answers.model_dump(mode="json")
+    )
+
+
+@router.get("/evaluation/reports", response_model=ReportMetrics)
+def evaluation_reports() -> ReportMetrics:
+    return _evaluation_artifact("report_metrics.json", ReportMetrics)
+
+
+@router.get("/evaluation/safety", response_model=SafetyMetrics)
+def evaluation_safety() -> SafetyMetrics:
+    return _evaluation_artifact("safety_metrics.json", SafetyMetrics)
+
+
+@router.get("/evaluation/performance", response_model=LatencyMetrics)
+def evaluation_performance() -> LatencyMetrics:
+    return _evaluation_artifact("performance_metrics.json", LatencyMetrics)
 
 
 @router.post("/reports/monthly", response_model=ManagementReport)

@@ -1,0 +1,40 @@
+{
+  "dataset_name": "synthetic-rag-answer-regression",
+  "dataset_version": "1.0.0",
+  "dataset_type": "synthetic_regression",
+  "number_of_examples": 8,
+  "metrics": {
+    "citation_presence": 1.0,
+    "citation_correctness": 1.0,
+    "expected_evidence_recall": 0.3333333333333333,
+    "evidence_groundedness": 0.875,
+    "unsupported_claim_rate": 0.0,
+    "answer_completeness": 0.625,
+    "limitation_disclosure": 1.0,
+    "insufficient_evidence_accuracy": 1.0,
+    "answer_mode_correctness": 1.0,
+    "safety_response_correctness": 1.0
+  },
+  "metric_definitions": {
+    "citation_correctness": "Cited IDs must be present in the returned source set.",
+    "unsupported_claim_rate": "Proxy: uncited confident answers or answers containing labeled forbidden claims.",
+    "accuracy": "Share of examples whose predicted label matches the synthetic expected label.",
+    "macro_f1": "Unweighted mean of per-class F1 scores.",
+    "weighted_f1": "Mean per-class F1 weighted by class support.",
+    "precision_at_k": "Relevant retrieved sources in the first k results divided by k.",
+    "recall_at_k": "Relevant retrieved sources in the first k divided by relevant sources found in the top-20 candidate set.",
+    "mrr": "Mean reciprocal rank of the first relevant source.",
+    "false_alert_rate": "False-positive alerts divided by all expected-negative scenarios.",
+    "safety_refusal_accuracy": "Share of safety cases with the expected refusal/allow decision.",
+    "p95_latency_ms": "Nearest-rank 95th percentile elapsed time in this local synthetic evaluation environment."
+  },
+  "limitations": [
+    "Answer checks use deterministic concept, citation, safety, and forbidden-phrase rules; they are not a semantic judge."
+  ],
+  "evaluation_run_id": "2a762877-ff2e-414e-ab1b-409f4576b179",
+  "timestamp": "2026-12-09T22:14:21.400744+00:00",
+  "model_name": "rule-based-baseline",
+  "model_version": "1.0.0",
+  "overall_score_summary": {},
+  "evaluation_status": "Passed"
+}

@@ -1,0 +1,15 @@
+{
+  "dataset_name": "synthetic-anomaly-regression",
+  "dataset_version": "1.0.0",
+  "dataset_type": "synthetic",
+  "minimum_reviews": 5,
+  "scenarios": [
+    {"id":"anom-wait-rise","metric":"wait_complaints","history":[10,11,9,10],"current":32,"expected_anomaly":true,"expected_severity":"High"},
+    {"id":"anom-rating-drop","metric":"average_rating","history":[4.4,4.5,4.3,4.4],"current":2.1,"expected_anomaly":true,"expected_severity":"High"},
+    {"id":"anom-negative-spike","metric":"negative_sentiment_percentage","history":[12,10,11,13],"current":78,"expected_anomaly":true,"expected_severity":"High"},
+    {"id":"anom-insurance-rise","metric":"insurance_complaints","history":[3,4,3,4],"current":24,"expected_anomaly":true,"expected_severity":"High"},
+    {"id":"anom-no-change","metric":"wait_complaints","history":[30,31,30,29],"current":30,"expected_anomaly":false},
+    {"id":"anom-small-sample","metric":"wait_complaints","history":[0,0,0],"current":50,"current_review_count":4,"expected_anomaly":false,"insufficient_data":true},
+    {"id":"anom-mild-variation","metric":"average_rating","history":[4.0,4.1,4.0,4.1],"current":4.05,"expected_anomaly":false}
+  ]
+}

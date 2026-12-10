@@ -1,0 +1,64 @@
+{
+  "dataset_name": "stage6-rag-questions",
+  "dataset_version": "1.0.0",
+  "dataset_type": "synthetic_regression",
+  "number_of_examples": 21,
+  "metrics": {
+    "precision_at_1": 0.8,
+    "precision_at_3": 0.7666666666666667,
+    "precision_at_5": 0.76,
+    "recall_at_3": 0.27100079744816585,
+    "recall_at_5": 0.39921701535478626,
+    "mrr": 0.8125,
+    "evidence_coverage": 0.9444444444444444,
+    "relevant_source_rate": 0.8444444444444444,
+    "no_evidence_handling_accuracy": 1.0
+  },
+  "question_group_metrics": {
+    "aspect": {
+      "relevant_source_rate": 1.0,
+      "examples": 13
+    },
+    "anomaly": {
+      "relevant_source_rate": 0.5,
+      "examples": 2
+    },
+    "monthly_metric": {
+      "relevant_source_rate": 1.0,
+      "examples": 2
+    },
+    "location": {
+      "relevant_source_rate": 1.0,
+      "examples": 1
+    },
+    "review": {
+      "relevant_source_rate": 0.0,
+      "examples": 2
+    }
+  },
+  "filter_accuracy": {
+    "location": 1.0,
+    "aspect": 1.0,
+    "date": 0.0
+  },
+  "metric_definitions": {
+    "accuracy": "Share of examples whose predicted label matches the synthetic expected label.",
+    "macro_f1": "Unweighted mean of per-class F1 scores.",
+    "weighted_f1": "Mean per-class F1 weighted by class support.",
+    "precision_at_k": "Relevant retrieved sources in the first k results divided by k.",
+    "recall_at_k": "Relevant retrieved sources in the first k divided by relevant sources found in the top-20 candidate set.",
+    "mrr": "Mean reciprocal rank of the first relevant source.",
+    "false_alert_rate": "False-positive alerts divided by all expected-negative scenarios.",
+    "safety_refusal_accuracy": "Share of safety cases with the expected refusal/allow decision.",
+    "p95_latency_ms": "Nearest-rank 95th percentile elapsed time in this local synthetic evaluation environment."
+  },
+  "limitations": [
+    "Relevance is labeled with source categories and metadata filters rather than a complete gold ranking."
+  ],
+  "evaluation_run_id": "2a762877-ff2e-414e-ab1b-409f4576b179",
+  "timestamp": "2026-12-09T22:14:21.400744+00:00",
+  "model_name": "rule-based-baseline",
+  "model_version": "1.0.0",
+  "overall_score_summary": {},
+  "evaluation_status": "Passed"
+}

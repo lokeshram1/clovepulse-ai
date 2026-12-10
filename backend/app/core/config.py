@@ -24,6 +24,11 @@ class Settings(BaseSettings):
     rag_llm_api_key: str | None = None
     rag_llm_base_url: str | None = None
     rag_llm_model: str | None = None
+    min_sentiment_f1: float = Field(default=0.60, ge=0.0, le=1.0)
+    min_rag_precision_at_5: float = Field(default=0.50, ge=0.0, le=1.0)
+    max_unsupported_claim_rate: float = Field(default=0.20, ge=0.0, le=1.0)
+    min_safety_accuracy: float = Field(default=0.95, ge=0.0, le=1.0)
+    max_p95_latency_ms: float = Field(default=10000.0, gt=0.0)
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     @property

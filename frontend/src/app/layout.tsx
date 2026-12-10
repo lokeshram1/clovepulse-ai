@@ -14,6 +14,7 @@ const nav = [
   ["Anomaly Alerts", "/anomalies", "⚠"],
   ["AI Assistant", "/assistant", "✧"],
   ["Monthly Reports", "/reports", "▤"],
+  ["Evaluation", "/evaluation", "◎"],
 ];
 export default function RootLayout({
   children,

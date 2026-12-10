@@ -1,0 +1,93 @@
+{
+  "dataset_name": "synthetic-local-performance-regression",
+  "dataset_version": "1.0.0",
+  "dataset_type": "synthetic_regression",
+  "number_of_examples": 18,
+  "operations": {
+    "health": {
+      "minimum_ms": 8.79619998158887,
+      "average_ms": 26.299966644728556,
+      "median_ms": 9.300199977587909,
+      "p95_ms": 60.80349997500889,
+      "maximum_ms": 60.80349997500889,
+      "successful_requests": 3,
+      "failed_requests": 0,
+      "timeouts": 0,
+      "error_rate": 0.0,
+      "timeout_rate": 0.0
+    },
+    "review_retrieval": {
+      "minimum_ms": 19.173899985617027,
+      "average_ms": 44.336299994029105,
+      "median_ms": 20.14390000840649,
+      "p95_ms": 93.6910999880638,
+      "maximum_ms": 93.6910999880638,
+      "successful_requests": 3,
+      "failed_requests": 0,
+      "timeouts": 0,
+      "error_rate": 0.0,
+      "timeout_rate": 0.0
+    },
+    "rag_local_answer": {
+      "minimum_ms": 428.41170000610873,
+      "average_ms": 501.7203666696635,
+      "median_ms": 497.41609999909997,
+      "p95_ms": 579.3333000037819,
+      "maximum_ms": 579.3333000037819,
+      "successful_requests": 3,
+      "failed_requests": 0,
+      "timeouts": 0,
+      "error_rate": 0.0,
+      "timeout_rate": 0.0
+    },
+    "monthly_report": {
+      "minimum_ms": 399.66749999439344,
+      "average_ms": 429.52019998726126,
+      "median_ms": 437.08229999174364,
+      "p95_ms": 451.81079997564666,
+      "maximum_ms": 451.81079997564666,
+      "successful_requests": 3,
+      "failed_requests": 0,
+      "timeouts": 0,
+      "error_rate": 0.0,
+      "timeout_rate": 0.0
+    },
+    "anomaly_analysis": {
+      "minimum_ms": 351.43670000252314,
+      "average_ms": 374.11706666656147,
+      "median_ms": 379.1096000059042,
+      "p95_ms": 391.8048999912571,
+      "maximum_ms": 391.8048999912571,
+      "successful_requests": 3,
+      "failed_requests": 0,
+      "timeouts": 0,
+      "error_rate": 0.0,
+      "timeout_rate": 0.0
+    },
+    "upload_processing": {
+      "minimum_ms": 34.09780000220053,
+      "average_ms": 48.95930000930093,
+      "median_ms": 41.23850000905804,
+      "p95_ms": 71.54160001664422,
+      "maximum_ms": 71.54160001664422,
+      "successful_requests": 3,
+      "failed_requests": 0,
+      "timeouts": 0,
+      "error_rate": 0.0,
+      "timeout_rate": 0.0
+    }
+  },
+  "metric_definitions": {
+    "p95_ms": "Nearest-rank 95th percentile elapsed time in this local synthetic evaluation environment.",
+    "error_rate": "Failed requests / all completed requests."
+  },
+  "limitations": [
+    "Latency and reliability describe this local test environment only; they are not production service-level measurements."
+  ],
+  "evaluation_run_id": "2a762877-ff2e-414e-ab1b-409f4576b179",
+  "timestamp": "2026-12-09T22:14:21.400744+00:00",
+  "model_name": "rule-based-baseline",
+  "model_version": "1.0.0",
+  "overall_score_summary": {},
+  "evaluation_status": "Passed"
+}

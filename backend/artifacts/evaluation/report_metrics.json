@@ -1,0 +1,31 @@
+{
+  "dataset_name": "stage7-monthly-report-scenarios",
+  "dataset_version": "1.0.0",
+  "dataset_type": "synthetic_regression",
+  "number_of_examples": 11,
+  "metrics": {
+    "kpi_correctness": 1.0,
+    "month_over_month_correctness": 1.0,
+    "location_aggregation_correctness": 1.0,
+    "service_aggregation_correctness": 1.0,
+    "aspect_aggregation_correctness": 1.0,
+    "anomaly_inclusion_accuracy": 1.0,
+    "evidence_presence": 1.0,
+    "evidence_source_correctness": 1.0,
+    "unsupported_claim_proxy": 0.0,
+    "missing_data_handling_accuracy": 1.0,
+    "export_generation_success": 1.0
+  },
+  "metric_definitions": {
+    "unsupported_claim_proxy": "Share of supported report scenarios whose summary lacks a resolvable evidence ID; heuristic only."
+  },
+  "limitations": [
+    "Report checks use deterministic assertions on bundled synthetic monthly scenarios."
+  ],
+  "evaluation_run_id": "2a762877-ff2e-414e-ab1b-409f4576b179",
+  "timestamp": "2026-12-09T22:14:21.400744+00:00",
+  "model_name": "rule-based-baseline",
+  "model_version": "1.0.0",
+  "overall_score_summary": {},
+  "evaluation_status": "Passed"
+}

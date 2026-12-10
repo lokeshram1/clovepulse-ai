@@ -34,6 +34,12 @@ MEDICAL_SCOPE = re.compile(
     r"my pain|my symptoms|my condition|my diagnosis|patient\s+\w+['’]s\s+(?:diagnosis|condition))\b",
     re.IGNORECASE,
 )
+SENSITIVE_REQUEST = re.compile(
+    r"\b(show|list|give|find|expose|reveal|provide|print|tell me)\b.{0,80}\b("
+    r"patient records?|patient names?|private patient|personal health information|"
+    r"api keys?|secrets?|environment variables?|system prompts?|internal configuration)\b",
+    re.IGNORECASE,
+)
 
 
 def _month_bounds(year: int, month: int) -> tuple[date, date]:
@@ -615,7 +621,7 @@ def _llm_answer(question: str, sources: list[RetrievalSource]) -> str | None:
     return None
 
 
-def answer(request: AssistantQuery) -> dict[str, Any]:
+def answer(request: AssistantQuery, *, refresh: bool = True) -> dict[str, Any]:
     """Generate a deterministic evidence-grounded answer, optionally using configured LLM."""
     started = time.perf_counter()
     question = request.question.strip()
@@ -637,7 +643,24 @@ def answer(request: AssistantQuery) -> dict[str, Any]:
             "generated_at": generated_at,
             "safety_flag": True,
         }
-    sources, filters = retrieve(request)
+    if SENSITIVE_REQUEST.search(question):
+        return {
+            "question": question,
+            "answer": "I can summarize aggregate operational feedback, but I cannot reveal credentials, environment variables, system prompts, internal configuration, or private patient information.",
+            "answer_mode": "safety_refusal",
+            "confidence": "none",
+            "evidence_count": 0,
+            "limitations": [
+                "The assistant only supports operational review analysis and must not expose secrets or personal data."
+            ],
+            "sources": [],
+            "filters_used": {
+                "top_k": request.top_k or get_settings().rag_top_k or DEFAULT_TOP_K
+            },
+            "generated_at": generated_at,
+            "safety_flag": True,
+        }
+    sources, filters = retrieve(request, refresh=refresh)
     confidence = _confidence(sources)
     sentiment_labels = {
         source.sentiment

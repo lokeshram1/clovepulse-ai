@@ -1,0 +1,7 @@
+{
+  "dataset_name": "synthetic-local-performance-regression",
+  "dataset_version": "1.0.0",
+  "dataset_type": "synthetic",
+  "repetitions": 3,
+  "operations": ["health", "review_retrieval", "rag_local_answer", "monthly_report", "anomaly_analysis", "upload_processing"]
+}

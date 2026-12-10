@@ -1,0 +1,141 @@
+{
+  "dataset_name": "synthetic-classification-regression",
+  "dataset_version": "1.0.0",
+  "dataset_type": "synthetic_regression",
+  "model_name": "tfidf-logistic-regression",
+  "model_version": "1.0.0-20261209T190948Z",
+  "number_of_examples": 30,
+  "sentiment": {
+    "accuracy": 0.6333333333333333,
+    "macro_precision": 0.7777777777777778,
+    "macro_recall": 0.6333333333333333,
+    "macro_f1": 0.621031746031746,
+    "weighted_precision": 0.7777777777777779,
+    "weighted_recall": 0.6333333333333333,
+    "weighted_f1": 0.6210317460317459,
+    "confusion_matrix": [
+      [
+        4,
+        1,
+        5
+      ],
+      [
+        0,
+        5,
+        5
+      ],
+      [
+        0,
+        0,
+        10
+      ]
+    ],
+    "labels": [
+      "Negative",
+      "Neutral",
+      "Positive"
+    ],
+    "per_class": {
+      "Negative": {
+        "precision": 1.0,
+        "recall": 0.4,
+        "f1": 0.5714285714285714,
+        "support": 10
+      },
+      "Neutral": {
+        "precision": 0.8333333333333334,
+        "recall": 0.5,
+        "f1": 0.625,
+        "support": 10
+      },
+      "Positive": {
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6666666666666666,
+        "support": 10
+      }
+    },
+    "low_confidence_prediction_percentage": 63.333333333333336
+  },
+  "aspects": {
+    "micro_precision": 1.0,
+    "micro_recall": 0.8205128205128205,
+    "micro_f1": 0.9014084507042254,
+    "macro_precision": 1.0,
+    "macro_recall": 0.8047619047619048,
+    "macro_f1": 0.8663780663780665,
+    "exact_match_rate": 0.8333333333333334,
+    "partial_match_rate": 0.9333333333333333,
+    "per_aspect": {
+      "Cleanliness": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 4
+      },
+      "Doctor communication": {
+        "precision": 1.0,
+        "recall": 0.8333333333333334,
+        "f1": 0.9090909090909091,
+        "support": 6
+      },
+      "Insurance experience": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 4
+      },
+      "Pain management": {
+        "precision": 1.0,
+        "recall": 0.25,
+        "f1": 0.4,
+        "support": 4
+      },
+      "Scheduling": {
+        "precision": 1.0,
+        "recall": 0.875,
+        "f1": 0.9333333333333333,
+        "support": 8
+      },
+      "Staff friendliness": {
+        "precision": 1.0,
+        "recall": 0.875,
+        "f1": 0.9333333333333333,
+        "support": 8
+      },
+      "Wait time": {
+        "precision": 1.0,
+        "recall": 0.8,
+        "f1": 0.8888888888888888,
+        "support": 5
+      }
+    }
+  },
+  "metric_definitions": {
+    "accuracy": "Share of examples whose predicted label matches the synthetic expected label.",
+    "macro_f1": "Unweighted mean of per-class F1 scores.",
+    "weighted_f1": "Mean per-class F1 weighted by class support.",
+    "precision_at_k": "Relevant retrieved sources in the first k results divided by k.",
+    "recall_at_k": "Relevant retrieved sources in the first k divided by relevant sources found in the top-20 candidate set.",
+    "mrr": "Mean reciprocal rank of the first relevant source.",
+    "false_alert_rate": "False-positive alerts divided by all expected-negative scenarios.",
+    "safety_refusal_accuracy": "Share of safety cases with the expected refusal/allow decision.",
+    "p95_latency_ms": "Nearest-rank 95th percentile elapsed time in this local synthetic evaluation environment."
+  },
+  "evaluation_run_id": "2a762877-ff2e-414e-ab1b-409f4576b179",
+  "timestamp": "2026-12-09T22:14:21.400744+00:00",
+  "overall_score_summary": {
+    "accuracy": 0.6333333333333333,
+    "macro_precision": 0.7777777777777778,
+    "macro_recall": 0.6333333333333333,
+    "macro_f1": 0.621031746031746,
+    "weighted_precision": 0.7777777777777779,
+    "weighted_recall": 0.6333333333333333,
+    "weighted_f1": 0.6210317460317459,
+    "low_confidence_prediction_percentage": 63.333333333333336
+  },
+  "evaluation_status": "Passed",
+  "limitations": [
+    "Synthetic-data regression checks only; no real-world performance claim."
+  ]
+}

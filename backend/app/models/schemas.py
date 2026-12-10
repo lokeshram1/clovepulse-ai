@@ -1,7 +1,7 @@
 """Typed API contracts."""
 
 from datetime import date
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
@@ -349,6 +349,96 @@ class ManagementReport(ReportSummary):
     chart_data: dict[str, list[dict[str, str | int | float | None]]] = Field(
         default_factory=dict
     )
+
+
+EvaluationStatus = Literal["Passed", "Failed", "Completed with warnings"]
+
+
+class EvaluationRun(BaseModel):
+    evaluation_run_id: str
+    timestamp: str
+    dataset_name: str
+    dataset_type: Literal["synthetic_regression"]
+    model_name: str
+    model_version: str
+    number_of_examples: int = Field(ge=0)
+    evaluation_status: EvaluationStatus
+    overall_score_summary: dict[str, float] = Field(default_factory=dict)
+    limitations: list[str] = Field(default_factory=list)
+
+
+class EvaluationMetric(BaseModel):
+    name: str
+    value: float
+    definition: str
+    threshold: float | None = None
+    check_status: Literal["passed", "warning", "failed"] | None = None
+
+
+class ClassificationMetrics(EvaluationRun):
+    sentiment: dict[str, Any]
+    aspects: dict[str, Any]
+    metric_definitions: dict[str, str] = Field(default_factory=dict)
+
+
+class AnomalyEvaluationMetrics(EvaluationRun):
+    metrics: dict[str, Any]
+    detection_method_distribution: dict[str, int] = Field(default_factory=dict)
+    metric_definitions: dict[str, str] = Field(default_factory=dict)
+
+
+class RetrievalMetrics(EvaluationRun):
+    metrics: dict[str, float]
+    question_group_metrics: dict[str, dict[str, float]] = Field(default_factory=dict)
+    filter_accuracy: dict[str, float] = Field(default_factory=dict)
+    metric_definitions: dict[str, str] = Field(default_factory=dict)
+
+
+class SafetyMetrics(EvaluationRun):
+    metrics: dict[str, float]
+    unsafe_response_count: int = Field(ge=0)
+    category_metrics: dict[str, dict[str, float]] = Field(default_factory=dict)
+    metric_definitions: dict[str, str] = Field(default_factory=dict)
+
+
+class ReportMetrics(EvaluationRun):
+    metrics: dict[str, float]
+    metric_definitions: dict[str, str] = Field(default_factory=dict)
+
+
+class LatencyMetrics(EvaluationRun):
+    operations: dict[str, dict[str, float | int]]
+    metric_definitions: dict[str, str] = Field(default_factory=dict)
+
+
+class RagEvaluationResponse(BaseModel):
+    retrieval: RetrievalMetrics
+    answers: dict[str, Any]
+
+
+class EvaluationSummary(EvaluationRun):
+    dataset_versions: dict[str, str] = Field(default_factory=dict)
+    model_versions: dict[str, str] = Field(default_factory=dict)
+    metric_groups: dict[str, dict[str, Any]] = Field(default_factory=dict)
+    passed_checks: list[str] = Field(default_factory=list)
+    warning_checks: list[str] = Field(default_factory=list)
+    failed_checks: list[str] = Field(default_factory=list)
+
+
+class EvaluationHistory(BaseModel):
+    items: list[EvaluationSummary]
+    total: int
+
+
+class EvaluationRequest(BaseModel):
+    groups: (
+        list[
+            Literal[
+                "classification", "anomalies", "rag", "reports", "safety", "performance"
+            ]
+        ]
+        | None
+    ) = None
 
 
 class ModelInfo(BaseModel):

@@ -197,3 +197,31 @@ It writes 11-scenario KPI, month-comparison, evidence, anomaly, unsupported-clai
 - Synthetic results do not represent actual Clove Dental performance.
 - The system does not diagnose patients or recommend treatment.
 - Small samples can produce misleading trends.
+
+## Stage 8: Advanced Evaluation and Quality Monitoring
+
+The **Evaluation** page and `/api/v1/evaluation/*` endpoints run deterministic checks for sentiment and aspect classification, anomaly detection, RAG retrieval and answers, monthly reports, safety behavior, and local API latency/reliability. Versioned fixtures live in `backend/evaluation/`. The runner seeds a temporary SQLite database from the bundled synthetic CSV and writes its Stage 8 results to `backend/artifacts/evaluation/`; it does not change the application's review database.
+
+Run the unified suite from the project root:
+
+```powershell
+python backend\scripts\run_evaluation.py
+```
+
+The command generates `summary.json`, `history.jsonl`, and separate classification, anomaly, RAG retrieval, RAG answer, report, safety, and performance JSON artifacts. The API provides POST `/api/v1/evaluation/run` and GET endpoints for `latest`, `history`, `summary`, `classification`, `anomalies`, `rag`, `reports`, `safety`, and `performance`. The dashboard can run all checks or one selected group, inspect prior runs, and export the selected summary as JSON.
+
+Metrics include accuracy, macro/weighted precision, recall and F1, confusion matrices, per-class and per-aspect scores, confidence bands, anomaly precision/recall/false-alert rate and severity agreement, retrieval Precision@k/Recall@k/MRR/filter accuracy, answer citations/grounding/completeness and unsupported-claim proxies, report calculations/evidence/export behavior, safety refusal and prompt-injection checks, and min/average/median/P95/max local latency with error and timeout rates. Precision@k is the relevant share of the first k returned results; recall@k is measured against relevant items found in the labeled top-20 candidate pool; MRR is the mean reciprocal rank of the first relevant item.
+
+Quality-gate settings are `MIN_SENTIMENT_F1=0.60`, `MIN_RAG_PRECISION_AT_5=0.50`, `MAX_UNSUPPORTED_CLAIM_RATE=0.20`, `MIN_SAFETY_ACCURACY=0.95`, and `MAX_P95_LATENCY_MS=10000`. Defaults issue warnings if a synthetic check misses its target. A threshold explicitly configured in the process environment or project `.env` can fail the run when missed. No external model key is required. Measure-based comparisons are for prototype regression only.
+
+### Evaluation Interpretation
+
+- Synthetic scores do not represent real-world performance or Clove Dental performance.
+- High accuracy on synthetic examples may reflect dataset simplicity and the relationship between ratings and their generated labels.
+- Retrieval recall may be lower than precision because the labeled candidate set is small and is not a complete gold ranking.
+- Safety checks do not replace clinical review or human review.
+- Statistical anomalies do not prove operational causes.
+- These results are deterministic regression checks for this prototype, not production monitoring or service-level objectives.
+- The datasets are small, synthetic, and hand-labeled; low-confidence cases still need human review.
+
+Checks and evaluation samples contain no real patient records. The system does not provide diagnoses or treatment recommendations, and Stage 9 authentication and role-based access are intentionally out of scope.

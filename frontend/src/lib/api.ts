@@ -332,6 +332,55 @@ export type MonthlyReportRequest = {
   include_evidence: boolean;
   evidence_limit: number;
 };
+export type EvaluationMetricGroup = {
+  evaluation_run_id?: string;
+  timestamp?: string;
+  dataset_name?: string;
+  dataset_version?: string;
+  dataset_type?: "synthetic_regression";
+  model_name?: string;
+  model_version?: string;
+  number_of_examples?: number;
+  evaluation_status?: "Passed" | "Failed" | "Completed with warnings";
+  overall_score_summary?: Record<string, number>;
+  sentiment?: Record<string, unknown>;
+  aspects?: Record<string, unknown>;
+  metrics?: Record<string, number>;
+  operations?: Record<string, Record<string, number>>;
+  limitations?: string[];
+  [key: string]: unknown;
+};
+export type EvaluationSummary = {
+  evaluation_run_id: string;
+  timestamp: string;
+  dataset_name: string;
+  dataset_type: "synthetic_regression";
+  model_name: string;
+  model_version: string;
+  number_of_examples: number;
+  evaluation_status: "Passed" | "Failed" | "Completed with warnings";
+  overall_score_summary: Record<string, number>;
+  dataset_versions: Record<string, string>;
+  model_versions: Record<string, string>;
+  metric_groups: Record<string, EvaluationMetricGroup>;
+  passed_checks: string[];
+  warning_checks: string[];
+  failed_checks: string[];
+  limitations: string[];
+};
+export type EvaluationHistory = { items: EvaluationSummary[]; total: number };
+export const getEvaluationLatest = () =>
+  request<EvaluationSummary>("/api/v1/evaluation/latest");
+export const getEvaluationHistory = () =>
+  request<EvaluationHistory>("/api/v1/evaluation/history");
+export const runEvaluation = (groups?: string[]) =>
+  request<EvaluationSummary>("/api/v1/evaluation/run", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(groups?.length ? { groups } : {}),
+  });
+export const getEvaluationGroup = <T>(group: string) =>
+  request<T>(`/api/v1/evaluation/${encodeURIComponent(group)}`);
 export const queryAssistant = (body: AssistantRequest) =>
   request<AssistantResponse>("/api/v1/assistant/query", {
     method: "POST",

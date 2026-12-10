@@ -131,3 +131,37 @@ Optional LLM mode is attempted only if requested and all provider settings are c
 ### Responsible Reporting
 
 Reports are decision-support tools. An anomaly does not prove an operational cause, and recommendations require human review. Synthetic results do not represent actual Clove Dental performance. Small samples can produce misleading trends. The system does not diagnose patients or recommend treatment.
+
+## Stage 8 evaluation pipeline
+
+```mermaid
+flowchart TD
+  D[(Versioned synthetic evaluation datasets)] --> R[POST evaluation run / CLI runner]
+  R --> T[(Temporary SQLite database seeded from synthetic CSV)]
+  T --> C[Sentiment and aspect metrics]
+  T --> A[Anomaly scenarios and sample-size gate]
+  T --> G[RAG retrieval and answer checks]
+  T --> P[Monthly report checks]
+  T --> S[Safety regression cases]
+  T --> L[Local API latency and reliability]
+  C --> M[Typed metric groups]
+  A --> M
+  G --> M
+  P --> M
+  S --> M
+  L --> M
+  M --> Q[Environment-configurable quality gates]
+  Q --> O[(Versioned JSON artifacts and append-only run history)]
+  O --> API[Typed /api/v1/evaluation endpoints]
+  API --> UI[Evaluation dashboard, run selection, JSON export]
+```
+
+The CLI and API runner use the same evaluation service. Each run loads the manifest and labeled synthetic datasets, isolates review/anomaly data in a temporary database, measures each supported group, and validates the unified summary with Pydantic before persisting JSON artifacts. The report directory is also redirected into the temporary run so evaluation does not create application reports. Run-specific artifacts carry the same run ID and timestamp; the JSONL history appends each completed run.
+
+Classification metrics compare deterministic sentiment/aspect outputs with hand-labeled examples. Anomaly checks feed labeled changes through the existing detector and explicitly exercise the fewer-than-five review gate. Retrieval measures ranking against source type and available metadata filters; answer/report/safety assertions use deterministic labels, citation checks, and forbidden-claim heuristics. Performance requests run repeatedly through FastAPI's in-process test client against the isolated synthetic database.
+
+Quality gates use `MIN_SENTIMENT_F1`, `MIN_RAG_PRECISION_AT_5`, `MAX_UNSUPPORTED_CLAIM_RATE`, `MIN_SAFETY_ACCURACY`, and `MAX_P95_LATENCY_MS`. Defaults surface warnings; only an explicitly configured environment or project `.env` threshold that is missed fails the overall run. Evaluation endpoints return the latest run, history, or typed metric artifact; the dashboard renders status, group metrics, limitations, previous runs, and a JSON export.
+
+### Evaluation Interpretation
+
+Synthetic scores do not represent real-world performance. High accuracy on synthetic data may reflect the simplicity of a small labeled dataset. Retrieval recall may be lower than precision because relevance is assessed over a limited candidate set. Safety checks are not a substitute for clinical or human review. Statistical anomalies do not establish their operational cause. Evaluation is prototype regression testing, not production monitoring.
