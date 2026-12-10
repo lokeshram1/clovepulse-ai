@@ -23,6 +23,10 @@ async def lifespan(_: FastAPI):
     """Initialize local persistence before the service accepts requests."""
     with connect():
         pass
+    if settings.seed_synthetic_demo_data:
+        from app.services.demo_data import initialize_demo_data
+
+        initialize_demo_data()
     yield
 
 

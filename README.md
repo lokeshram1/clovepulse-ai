@@ -110,6 +110,8 @@ Copy `.env.example` to `.env`. The example values below work for local use:
 | --- | --- | --- |
 | `DATABASE_PATH` | SQLite database path | `backend/data/clovepulse.sqlite3` |
 | `MODEL_DIR` | Local model and metrics directory | `backend/artifacts` |
+| `REPORT_DIR` | Generated monthly report directory | `backend/artifacts/reports` |
+| `SEED_SYNTHETIC_DEMO_DATA` | Seed an empty deployment database from backend's bundled synthetic CSV and train the demo model | `false` |
 | `CORS_ORIGINS` | Allowed local browser origins | `localhost:3000`, `127.0.0.1:3000` |
 | `PREDICTION_CONFIDENCE_THRESHOLD` | Low-confidence review cutoff | `0.70` |
 | `REVIEW_API_KEY` | Prototype review-update token | example token only; non-production |
@@ -209,7 +211,7 @@ This project demonstrates more than a single model call: data ingestion and vali
 
 ## Deployment status
 
-**Not deployed.** This prototype is intended to run locally for demonstration and portfolio review. Do not connect it to clinical systems, production services, or real patient data.
+The project can be deployed as separate frontend and backend services for a synthetic portfolio demo. Set `SEED_SYNTHETIC_DEMO_DATA=true` on a fresh backend instance to load the bundled sample, train its demo model, and initialize anomaly summaries. This seeding is opt-in and only runs when the database has no reviews. Render free-instance storage is temporary, so seeded data can be recreated after a restart but user edits and uploads do not persist. Do not connect it to clinical systems or use real patient data. Authentication and durable production storage are not implemented.
 
 ## Verification commands
 

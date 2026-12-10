@@ -16,6 +16,8 @@ class Settings(BaseSettings):
     database_path: str = str(ROOT / "data" / "clovepulse.sqlite3")
     cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
     model_dir: str = str(ROOT / "artifacts")
+    report_dir: str = str(ROOT / "artifacts" / "reports")
+    seed_synthetic_demo_data: bool = False
     prediction_confidence_threshold: float = Field(default=0.70, ge=0.0, le=1.0)
     review_api_key: str = "clovepulse-local-review"
     anomaly_z_score_threshold: float = Field(default=2.0, gt=0.0, le=10.0)

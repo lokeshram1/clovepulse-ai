@@ -194,7 +194,7 @@ flowchart TB
   MODEL[Optional explicitly configured LLM] -. opt-in external call .-> RAG
 ```
 
-The application runs locally: the browser and API are separate development servers, SQLite and generated artifacts remain on the local filesystem, and CORS defaults to the two localhost frontend origins. Credentials are not sent as browser cookies. Optional LLM settings remain unset by default. No hosted service or deployment is part of this project. Evaluation redirects its database and report writes to a temporary directory that is removed when the run exits; versioned metric artifacts are deliberately written to the backend artifact directory.
+The application can run locally or as separate portfolio frontend/backend services. SQLite and generated artifacts use the configured filesystem paths, and CORS defaults to the two localhost frontend origins. Credentials are not sent as browser cookies. Optional LLM settings remain unset by default. The opt-in synthetic portfolio seeder initializes an empty backend database only. Evaluation redirects its database and report writes to a temporary directory that is removed when the run exits; versioned metric artifacts are deliberately written to the backend artifact directory.
 
 ### Data flow
 
@@ -228,6 +228,6 @@ The CLI and API use the same evaluator. Dataset versions are read from the manif
 
 Each route uses the shared fetch wrapper in `frontend/src/lib/api.ts`, which disables caching and maps structured API errors into actionable messages. Pages show loading, empty, success, and error states where data is fetched or changed. The primary navigation indicates the active page and remains horizontally scrollable at narrow widths. No frontend state is authoritative; decisions are validated again by the API.
 
-### Local-only deployment model
+### Local and portfolio deployment model
 
-Run Uvicorn with `backend` as the import directory and run Next.js separately. The default SQLite/model paths are project-local; environment values can override them. `.env`, database files, local report exports, joblib models, and local service logs are ignored where appropriate. The example review token is public and non-production. Authentication, RBAC, production secrets, backups, observability, infrastructure, and deployment have not been implemented.
+Run Uvicorn with `backend` as the import directory and run Next.js separately. The default SQLite/model paths are project-local; environment values can override them. `.env`, database files, local report exports, joblib models, and local service logs are ignored where appropriate. For a portfolio deployment, `SEED_SYNTHETIC_DEMO_DATA=true` loads only the backend-bundled synthetic CSV when the database is empty, trains the local demo model, and initializes anomaly summaries. Seeding is opt-in and does not overwrite existing reviews. On an ephemeral instance, a restart may recreate the initial synthetic database; uploaded data, human corrections, and generated files are not durable. The example review token is public and non-production. Authentication, RBAC, production secrets, backups, observability, and production infrastructure have not been implemented.

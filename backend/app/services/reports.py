@@ -34,7 +34,7 @@ from app.services.nlp import detect_aspects
 from app.services.rag import retrieve as retrieve_rag_evidence
 
 logger = logging.getLogger(__name__)
-REPORT_ROOT = Path(__file__).resolve().parents[2] / "artifacts" / "reports"
+REPORT_ROOT = Path(get_settings().report_dir)
 MINIMUM_REPORT_REVIEWS = 5
 
 
