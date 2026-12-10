@@ -17,17 +17,24 @@ import {
 } from "recharts";
 import { Dashboard, getDashboard } from "@/lib/api";
 
-const colors = ["#3c8c68", "#eab65f", "#dc766b"];
+const colors = ["#23836b", "#d9a142", "#bf554f"];
 function Panel({
   title,
+  subtitle,
   children,
 }: {
   title: string;
+  subtitle: string;
   children: React.ReactNode;
 }) {
   return (
-    <section className="card">
-      <h2 className="font-semibold mb-5">{title}</h2>
+    <section className="card overview-panel">
+      <div className="overview-panel-heading">
+        <div>
+          <h2>{title}</h2>
+          <p>{subtitle}</p>
+        </div>
+      </div>
       {children}
     </section>
   );
@@ -106,26 +113,43 @@ export default function Home() {
       note: "Most frequent keyword aspect in negative-labeled reviews.",
     },
   ];
+  const primaryLabels = [
+    "Total reviews",
+    "Average rating",
+    "Positive sentiment",
+    "Open anomalies",
+  ];
+  const primaryCards = cards.filter((card) =>
+    primaryLabels.includes(card.label),
+  );
+  const secondaryCards = cards.filter(
+    (card) => !primaryLabels.includes(card.label),
+  );
 
   return (
     <>
-      <header className="flex flex-wrap justify-between items-end gap-4 mb-8">
-        <div>
-          <p className="text-sm text-leaf font-semibold mb-2">
-            MONITOR · UNDERSTAND · IMPROVE
-          </p>
-          <h1 className="text-3xl font-bold tracking-tight">Review overview</h1>
-          <p className="muted mt-2">
-            Operational signals calculated from the stored review dataset.
+      <section className="overview-hero">
+        <div className="overview-hero-content">
+          <div className="overview-hero-kicker">
+            <span className="sidebar-note-dot" aria-hidden="true" />
+            Synthetic review intelligence
+          </div>
+          <h1>Turn feedback into a clearer signal.</h1>
+          <p>
+            Explore sentiment, service themes, and emerging patterns across a
+            fictional review dataset. Every insight is designed to be traceable
+            and reviewable.
           </p>
         </div>
-        <span
-          title="This independent prototype contains synthetic data only."
-          className="text-xs bg-mint px-3 py-2 rounded-full text-leaf"
-        >
-          ● Synthetic data only
-        </span>
-      </header>
+        <div className="overview-hero-actions">
+          <Link className="button-primary" href="/reviews">
+            Explore reviews <span aria-hidden="true">↗</span>
+          </Link>
+          <Link className="button-secondary" href="/upload">
+            Upload synthetic CSV
+          </Link>
+        </div>
+      </section>
       {error && (
         <div role="alert" className="card mb-5 text-red-800">
           <p>Dashboard data could not be loaded: {error}</p>
@@ -149,14 +173,41 @@ export default function Home() {
         </div>
       ) : (
         <>
-          <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-5">
-            {cards.map((card) => (
-              <div className="card" key={card.label} title={card.note}>
-                <div className="muted text-sm">{card.label}</div>
-                <div className="text-2xl font-bold mt-3 break-words">
-                  {card.value}
+          <div className="overview-section-title">
+            <div>
+              <h2>Experience snapshot</h2>
+              <p>Signals from reviews currently stored in this workspace.</p>
+            </div>
+            <span className="activity-indicator">Live from your dataset</span>
+          </div>
+          <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-3 mb-3">
+            {primaryCards.map((card, index) => (
+              <div
+                className="card stat-card"
+                key={card.label}
+                title={card.note}
+              >
+                <div className="stat-card-top">
+                  <div className="stat-card-label">{card.label}</div>
+                  <span className="stat-card-icon" aria-hidden="true">
+                    {["▤", "★", "↗", "△"][index]}
+                  </span>
                 </div>
-                <p className="text-xs muted mt-2">{card.note}</p>
+                <div className="stat-card-value">{card.value}</div>
+                <p className="stat-card-note">{card.note}</p>
+              </div>
+            ))}
+          </div>
+          <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-3 mb-5">
+            {secondaryCards.map((card) => (
+              <div
+                className="card stat-card"
+                key={card.label}
+                title={card.note}
+              >
+                <div className="stat-card-label">{card.label}</div>
+                <div className="stat-card-value text-xl">{card.value}</div>
+                <p className="stat-card-note">{card.note}</p>
               </div>
             ))}
           </div>
@@ -172,8 +223,20 @@ export default function Home() {
               </p>
             </div>
           )}
+          <div className="overview-section-title">
+            <div>
+              <h2>Patterns at a glance</h2>
+              <p>Compare sentiment and themes across the available reviews.</p>
+            </div>
+            <Link href="/locations" className="text-xs font-semibold text-leaf">
+              View locations <span aria-hidden="true">→</span>
+            </Link>
+          </div>
           <div className="grid lg:grid-cols-2 gap-5 mb-5">
-            <Panel title="Sentiment distribution">
+            <Panel
+              title="Sentiment distribution"
+              subtitle="Current label mix across the dataset"
+            >
               <div
                 className="h-64"
                 role="img"
@@ -198,7 +261,13 @@ export default function Home() {
                           ),
                         )}
                       </Pie>
-                      <Tooltip />
+                      <Tooltip
+                        contentStyle={{
+                          borderRadius: 9,
+                          borderColor: "#e2e9e4",
+                          fontSize: 11,
+                        }}
+                      />
                       <Legend />
                     </PieChart>
                   </ResponsiveContainer>
@@ -209,7 +278,10 @@ export default function Home() {
                 )}
               </div>
             </Panel>
-            <Panel title="Sentiment by location">
+            <Panel
+              title="Sentiment by location"
+              subtitle="Volume by location and predicted sentiment"
+            >
               <div
                 className="h-64"
                 role="img"
@@ -218,10 +290,20 @@ export default function Home() {
                 {data?.sentiment_by_location?.length ? (
                   <ResponsiveContainer>
                     <BarChart data={data.sentiment_by_location}>
-                      <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                      <CartesianGrid
+                        stroke="#e8ede9"
+                        strokeDasharray="3 3"
+                        vertical={false}
+                      />
                       <XAxis dataKey="name" hide />
                       <YAxis allowDecimals={false} />
-                      <Tooltip />
+                      <Tooltip
+                        contentStyle={{
+                          borderRadius: 9,
+                          borderColor: "#e2e9e4",
+                          fontSize: 11,
+                        }}
+                      />
                       <Legend />
                       <Bar dataKey="Positive" stackId="a" fill={colors[0]} />
                       <Bar dataKey="Neutral" stackId="a" fill={colors[1]} />
@@ -237,7 +319,10 @@ export default function Home() {
             </Panel>
           </div>
           <div className="grid lg:grid-cols-2 gap-5">
-            <Panel title="Aspect frequency">
+            <Panel
+              title="Aspect frequency"
+              subtitle="Topics detected in synthetic review text"
+            >
               <div
                 className="h-64"
                 role="img"
@@ -252,7 +337,11 @@ export default function Home() {
                       )}
                       layout="vertical"
                     >
-                      <CartesianGrid strokeDasharray="3 3" horizontal={false} />
+                      <CartesianGrid
+                        stroke="#e8ede9"
+                        strokeDasharray="3 3"
+                        horizontal={false}
+                      />
                       <XAxis type="number" allowDecimals={false} />
                       <YAxis
                         type="category"
@@ -260,7 +349,13 @@ export default function Home() {
                         width={145}
                         tick={{ fontSize: 11 }}
                       />
-                      <Tooltip />
+                      <Tooltip
+                        contentStyle={{
+                          borderRadius: 9,
+                          borderColor: "#e2e9e4",
+                          fontSize: 11,
+                        }}
+                      />
                       <Bar
                         dataKey="count"
                         fill={colors[0]}
@@ -275,28 +370,39 @@ export default function Home() {
                 )}
               </div>
             </Panel>
-            <Panel title="Recent reviews">
+            <Panel
+              title="Recent reviews"
+              subtitle="A sample of the latest stored feedback"
+            >
               {data?.recent_reviews?.length ? (
-                <div className="space-y-4">
+                <div>
                   {data.recent_reviews.slice(0, 5).map((review) => (
-                    <article
-                      key={review.review_id}
-                      className="border-b pb-3 last:border-0"
-                    >
-                      <div className="flex justify-between gap-4 text-sm">
-                        <b>{review.location}</b>
+                    <article key={review.review_id} className="review-row">
+                      <div className="flex flex-wrap justify-between gap-2">
+                        <div className="review-row-meta">
+                          <b className="text-[#39483f]">{review.location}</b>
+                          <span aria-hidden="true">·</span>
+                          <span>{review.service_type}</span>
+                          <span aria-hidden="true">·</span>
+                          <time dateTime={review.review_date}>
+                            {review.review_date}
+                          </time>
+                        </div>
                         <span
-                          className="text-amber-700"
-                          aria-label={`${review.rating} out of 5 stars`}
+                          className="sentiment-pill"
+                          aria-label={`Predicted sentiment: ${review.sentiment ?? "Unscored"}`}
                         >
-                          {"★".repeat(review.rating)}
+                          {review.sentiment ?? "Unscored"}
                         </span>
                       </div>
-                      <p className="text-sm mt-2">{review.review_text}</p>
-                      <div className="text-xs muted mt-1">
-                        {review.service_type} · {review.review_date} ·{" "}
-                        {review.sentiment ?? "Unscored"}
-                      </div>
+                      <p className="review-row-text">{review.review_text}</p>
+                      <span
+                        className="review-row-meta text-amber-700"
+                        aria-label={`${review.rating} out of 5 stars`}
+                      >
+                        {"★".repeat(review.rating)}
+                        <span className="muted">{review.rating}.0 rating</span>
+                      </span>
                     </article>
                   ))}
                 </div>
@@ -304,7 +410,10 @@ export default function Home() {
                 <p className="muted">No recent reviews to display.</p>
               )}
             </Panel>
-            <Panel title="Recent upload activity">
+            <Panel
+              title="Recent upload activity"
+              subtitle="Latest ingestion and data-quality checks"
+            >
               {data?.recent_activity?.length ? (
                 <ol className="space-y-3">
                   {data.recent_activity.map((item) => (
